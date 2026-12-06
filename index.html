@@ -2086,6 +2086,18 @@
       gap: 8px;
       cursor: pointer;
     }
+    .family-review-alert {
+      margin: 8px 12px 0;
+      background: linear-gradient(90deg, #EDF8F0, #DDF1E4);
+      border: 1px solid #A5D6A7;
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
 
     /* 留言板与餐后评价的多人互相回复区 */
     .reply-thread {
@@ -2641,10 +2653,19 @@
   <!-- 大厨端顶部新评价提示横幅 -->
   <div class="chef-review-alert" id="chefTopReviewBanner" onclick="switchTab('orders')">
     <div style="min-width:0;flex:1;">
-      <div style="font-size:12px;font-weight:700;color:#AD1457;">💌 收到家人的新餐后评价啦！</div>
+      <div id="chefTopReviewTitle" style="font-size:12px;font-weight:700;color:#AD1457;">💌 收到家人的新餐后评价啦！</div>
       <div id="chefTopReviewSub" style="font-size:11px;color:#6A1B4D;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">点击查看评价并回复家人 ›</div>
     </div>
     <span style="font-size:11.5px;font-weight:700;color:#C2185B;white-space:nowrap;">去看看 ›</span>
+  </div>
+
+  <!-- 家人端顶部新回复提示横幅 -->
+  <div class="family-review-alert" id="familyTopReviewBanner" onclick="switchTab('orders')">
+    <div style="min-width:0;flex:1;">
+      <div style="font-size:12px;font-weight:700;color:#1B6B3A;">💬 收到新的餐后评价回复啦！</div>
+      <div id="familyTopReviewSub" style="font-size:11px;color:#2E6B45;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">点击查看对方回复 ›</div>
+    </div>
+    <span style="font-size:11.5px;font-weight:700;color:#2E7D32;white-space:nowrap;">去看看 ›</span>
   </div>
 
   <!-- 实时制作中横幅 -->
@@ -2712,10 +2733,17 @@
   <div class="tab-page" id="page-orders">
     <div class="chef-review-alert" id="ordersTopReviewBanner" style="margin-bottom:4px;" onclick="acknowledgeChefAlerts()">
       <div style="min-width:0;flex:1;">
-        <div style="font-size:12.5px;font-weight:700;color:#AD1457;">💌 家人刚送来新的餐后评价！</div>
+        <div id="ordersTopReviewTitle" style="font-size:12.5px;font-weight:700;color:#AD1457;">💌 家人刚送来新的餐后评价！</div>
         <div id="ordersTopReviewSub" style="font-size:11.5px;color:#6A1B4D;margin-top:2px;"></div>
       </div>
       <span style="font-size:11px;color:#C2185B;font-weight:700;">知道了</span>
+    </div>
+    <div class="family-review-alert" id="familyOrdersReviewBanner" style="margin-bottom:4px;" onclick="acknowledgeFamilyReviewAlerts()">
+      <div style="min-width:0;flex:1;">
+        <div style="font-size:12.5px;font-weight:700;color:#1B6B3A;">💬 对方回复了你的餐后评价！</div>
+        <div id="familyOrdersReviewSub" style="font-size:11.5px;color:#2E6B45;margin-top:2px;"></div>
+      </div>
+      <span style="font-size:11px;color:#2E7D32;font-weight:700;">知道了</span>
     </div>
     <div id="ordersContainer"></div>
   </div>
@@ -2900,39 +2928,41 @@
     </div>
   </div>
 
-  <!-- 底部悬浮购物车条 -->
-  <div class="cart-bar" id="floatingCartBar" onclick="openCartDrawer()">
-    <div>
-      <div style="font-size:13.5px;font-weight:700;" id="cartSummaryTitle">点餐篮 (0道)</div>
-      <div style="font-size:11px;color:#D7CCC8;" id="cartSummarySub">食材 ¥0.0 + 10%调料加工费 ¥0.0</div>
-    </div>
-    <button class="cart-submit" id="cartActionBtn" onclick="event.stopPropagation(); handlePrimaryBarAction()">选好了下单</button>
-  </div>
+</div>
 
-  <!-- 底部主导航 -->
-  <div class="bottom-nav">
-    <button class="nav-item active" id="nav-menu" onclick="switchTab('menu')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16a1 1 0 0 1 1 1v1a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6v-1a1 1 0 0 1 1-1Z"/><path d="M8 8c0-1.5 1-2 1-3.5M12 8c0-1.5 1-2 1-3.5M16 8c0-1.5 1-2 1-3.5"/></svg>
-      <span>家庭点餐</span>
-    </button>
-    <button class="nav-item" id="nav-market" onclick="switchTab('market')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
-      <span>生活超市</span>
-    </button>
-    <button class="nav-item" id="nav-orders" onclick="switchTab('orders')">
-      <span class="nav-red-dot" id="ordersNavRedDot"></span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
-      <span>制作进度</span>
-    </button>
-    <button class="nav-item" id="nav-cashier" onclick="switchTab('cashier')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><line x1="3" y1="10" x2="21" y2="10"/><circle cx="16" cy="14.5" r="1.2" fill="currentColor"/></svg>
-      <span>收银台账本</span>
-    </button>
-    <button class="nav-item" id="nav-chefadmin" style="display:none;" onclick="switchTab('chefadmin')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-      <span>菜谱管理</span>
-    </button>
+<!-- 底部悬浮购物车条（放在 app-shell 外，避免毛玻璃父级影响 fixed 定位） -->
+<div class="cart-bar" id="floatingCartBar" onclick="openCartDrawer()">
+  <div>
+    <div style="font-size:13.5px;font-weight:700;" id="cartSummaryTitle">点餐篮 (0道)</div>
+    <div style="font-size:11px;color:#D7CCC8;" id="cartSummarySub">食材 ¥0.0 + 10%调料加工费 ¥0.0</div>
   </div>
+  <button class="cart-submit" id="cartActionBtn" onclick="event.stopPropagation(); handlePrimaryBarAction()">选好了下单</button>
+</div>
+
+<!-- 底部主导航：固定在微信可视窗口底部 -->
+<div class="bottom-nav">
+  <button class="nav-item active" id="nav-menu" onclick="switchTab('menu')">
+    <span class="nav-red-dot" id="messagesNavRedDot"></span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16a1 1 0 0 1 1 1v1a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6v-1a1 1 0 0 1 1-1Z"/><path d="M8 8c0-1.5 1-2 1-3.5M12 8c0-1.5 1-2 1-3.5M16 8c0-1.5 1-2 1-3.5"/></svg>
+    <span>家庭点餐</span>
+  </button>
+  <button class="nav-item" id="nav-market" onclick="switchTab('market')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
+    <span>生活超市</span>
+  </button>
+  <button class="nav-item" id="nav-orders" onclick="switchTab('orders')">
+    <span class="nav-red-dot" id="ordersNavRedDot"></span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+    <span>制作进度</span>
+  </button>
+  <button class="nav-item" id="nav-cashier" onclick="switchTab('cashier')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><line x1="3" y1="10" x2="21" y2="10"/><circle cx="16" cy="14.5" r="1.2" fill="currentColor"/></svg>
+    <span>收银台账本</span>
+  </button>
+  <button class="nav-item" id="nav-chefadmin" style="display:none;" onclick="switchTab('chefadmin')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    <span>菜谱管理</span>
+  </button>
 </div>
 
 <!-- 首次进入：创建厨房设家庭码 OR 输入家庭码直接进入 -->
@@ -6675,35 +6705,118 @@
     }
   }
 
+  function getInteractionTimestamp(id) {
+    const match = String(id || "").match(/(\d{10,})$/);
+    return match ? Number(match[1]) : 0;
+  }
+
+  function getInteractionSeenKey(scope, role = currentRole) {
+    return `${STORAGE_KEY}_${scope}_seen_${safeStorageScope(role)}`;
+  }
+
+  function getInteractionSeenAt(scope, role = currentRole) {
+    return Number(localStorage.getItem(getInteractionSeenKey(scope, role)) || 0);
+  }
+
+  function markInteractionSeen(scope, timestamp, role = currentRole) {
+    localStorage.setItem(getInteractionSeenKey(scope, role), String(Math.max(0, Number(timestamp) || 0)));
+  }
+
+  function isChefRole(role) {
+    const member = (appState.members || []).find(m => m.name === role);
+    return member ? !!member.isChef : role === "大厨";
+  }
+
+  function getReviewReplyEvents() {
+    const events = [];
+    (appState.orders || []).forEach(order => {
+      const review = order.review;
+      if (!review || !Array.isArray(review.replies)) return;
+      review.replies.forEach(reply => {
+        events.push({
+          id: reply.id,
+          by: reply.by,
+          text: reply.text,
+          time: reply.time,
+          timestamp: getInteractionTimestamp(reply.id),
+          order,
+          review,
+          reply
+        });
+      });
+    });
+    return events.sort((a, b) => b.timestamp - a.timestamp);
+  }
+
+  function getUnseenReviewReplyEvent(role = currentRole) {
+    const seenAt = getInteractionSeenAt("review_reply", role);
+    return getReviewReplyEvents().find(event => {
+      if (!event.id || event.by === role || event.timestamp <= seenAt) return false;
+      return isChefRole(role) || event.review.by === role;
+    }) || null;
+  }
+
   function renderChefAlertIndicators() {
     const isChef = isCurrentChef();
     const navDot = document.getElementById("ordersNavRedDot");
     const topRevBanner = document.getElementById("chefTopReviewBanner");
     const ordersRevBanner = document.getElementById("ordersTopReviewBanner");
+    const familyTopRevBanner = document.getElementById("familyTopReviewBanner");
+    const familyOrdersRevBanner = document.getElementById("familyOrdersReviewBanner");
 
     const hasOrderAlert = isChef && !!appState.chefHasNewOrder;
     const revInfo = isChef ? appState.chefNewReviewInfo : null;
+    const unseenReply = getUnseenReviewReplyEvent();
+    const chefReplyInfo = isChef ? unseenReply : null;
+    const familyReplyInfo = !isChef ? unseenReply : null;
+    const hasChefReviewAlert = !!revInfo || !!chefReplyInfo;
     const hasFamilyStatusAlert = !isChef && getUnseenFamilyOrderUpdates().length > 0;
 
     if (navDot) {
-      navDot.style.display = (hasOrderAlert || !!revInfo || hasFamilyStatusAlert) ? "block" : "none";
+      navDot.style.display = (hasOrderAlert || hasChefReviewAlert || hasFamilyStatusAlert || !!familyReplyInfo) ? "block" : "none";
     }
     if (topRevBanner) {
-      if (revInfo && currentTab !== "orders") {
+      if (hasChefReviewAlert && currentTab !== "orders") {
         topRevBanner.style.display = "flex";
-        document.getElementById("chefTopReviewSub").textContent =
-          `${revInfo.by}打了 ${revInfo.stars} 星：“${revInfo.comment}”`;
+        document.getElementById("chefTopReviewTitle").textContent = revInfo
+          ? "💌 收到家人的新餐后评价啦！"
+          : "💬 家人回复了餐后评价！";
+        document.getElementById("chefTopReviewSub").textContent = revInfo
+          ? `${revInfo.by}打了 ${revInfo.stars} 星：“${revInfo.comment}”`
+          : `${chefReplyInfo.by}：“${chefReplyInfo.text}”`;
       } else {
         topRevBanner.style.display = "none";
       }
     }
     if (ordersRevBanner) {
-      if (revInfo && currentTab === "orders") {
+      if (hasChefReviewAlert && currentTab === "orders") {
         ordersRevBanner.style.display = "flex";
-        document.getElementById("ordersTopReviewSub").textContent =
-          `${revInfo.by} 刚刚评价了 ${revInfo.stars} 星：“${revInfo.comment}”`;
+        document.getElementById("ordersTopReviewTitle").textContent = revInfo
+          ? "💌 家人刚送来新的餐后评价！"
+          : "💬 家人回复了餐后评价！";
+        document.getElementById("ordersTopReviewSub").textContent = revInfo
+          ? `${revInfo.by} 刚刚评价了 ${revInfo.stars} 星：“${revInfo.comment}”`
+          : `${chefReplyInfo.by}：“${chefReplyInfo.text}”`;
       } else {
         ordersRevBanner.style.display = "none";
+      }
+    }
+    if (familyTopRevBanner) {
+      if (familyReplyInfo && currentTab !== "orders") {
+        familyTopRevBanner.style.display = "flex";
+        document.getElementById("familyTopReviewSub").textContent =
+          `${familyReplyInfo.by} 回复了你：“${familyReplyInfo.text}”`;
+      } else {
+        familyTopRevBanner.style.display = "none";
+      }
+    }
+    if (familyOrdersRevBanner) {
+      if (familyReplyInfo && currentTab === "orders") {
+        familyOrdersRevBanner.style.display = "flex";
+        document.getElementById("familyOrdersReviewSub").textContent =
+          `${familyReplyInfo.by}：“${familyReplyInfo.text}”`;
+      } else {
+        familyOrdersRevBanner.style.display = "none";
       }
     }
   }
@@ -6711,7 +6824,15 @@
   function acknowledgeChefAlerts() {
     appState.chefHasNewOrder = false;
     appState.chefNewReviewInfo = null;
+    const latestReply = getReviewReplyEvents()[0];
+    markInteractionSeen("review_reply", latestReply?.timestamp || Date.now());
     saveState();
+  }
+
+  function acknowledgeFamilyReviewAlerts() {
+    const latestReply = getUnseenReviewReplyEvent();
+    if (latestReply) markInteractionSeen("review_reply", latestReply.timestamp);
+    renderAll();
   }
 
   function switchTab(tab) {
@@ -7928,29 +8049,81 @@
   // =========================================================================
   // 14. 家庭暖心留言板（点餐页一行最新留言条 + 未读小红点）
   // =========================================================================
+  function getMessageInteractionEvents() {
+    const events = [];
+    (appState.messages || []).forEach(message => {
+      events.push({
+        id: message.id,
+        kind: "message",
+        by: message.by,
+        text: message.text,
+        time: message.time,
+        timestamp: getInteractionTimestamp(message.id),
+        message
+      });
+      (message.replies || []).forEach(reply => {
+        events.push({
+          id: reply.id,
+          kind: "reply",
+          by: reply.by,
+          text: reply.text,
+          time: reply.time,
+          timestamp: getInteractionTimestamp(reply.id),
+          message,
+          reply
+        });
+      });
+    });
+    return events.sort((a, b) => b.timestamp - a.timestamp);
+  }
+
+  function isMessageInteractionForRole(event, role = currentRole) {
+    if (!event || event.by === role) return false;
+    if (event.kind === "message") return true;
+    return event.message.by === role || isChefRole(role);
+  }
+
+  function getUnreadMessageInteractions(role = currentRole) {
+    const seenAt = getInteractionSeenAt("message_interaction", role);
+    return getMessageInteractionEvents().filter(event =>
+      event.timestamp > seenAt && isMessageInteractionForRole(event, role)
+    );
+  }
+
+  function markMessageInteractionsSeen(role = currentRole) {
+    const latest = getMessageInteractionEvents()[0];
+    if (latest) markInteractionSeen("message_interaction", latest.timestamp, role);
+  }
+
   function renderLatestMessageStrip(msgs) {
     const strip = document.getElementById("latestMsgStrip");
     const previewEl = document.getElementById("latestMsgPreviewText");
     const dotEl = document.getElementById("msgUnreadDot");
     const actorEl = document.getElementById("latestMsgActor");
+    const navDotEl = document.getElementById("messagesNavRedDot");
     if (!strip || !previewEl || !dotEl || !actorEl) return;
 
-    if (!msgs || msgs.length === 0) {
+    const latest = getMessageInteractionEvents()[0];
+    if (!latest) {
       actorEl.innerHTML = renderMemberAvatar(getChefMemberName(), 18);
       previewEl.textContent = "暂无家庭留言，点这里写下第一句暖心叮嘱~";
       dotEl.style.display = "none";
       strip.classList.remove("has-unread");
+      if (navDotEl) navDotEl.style.display = "none";
       return;
     }
 
-    const latest = msgs[0];
     actorEl.innerHTML = renderMemberAvatar(latest.by, 18);
-    previewEl.innerHTML = `<strong>${escapeHTML(latest.by)}：</strong>${latest.text} <span style="color:var(--text-sub);font-size:11px;">· ${latest.time}</span>`;
+    if (latest.kind === "reply") {
+      previewEl.innerHTML = `<strong>${escapeHTML(latest.by)} 回复 ${escapeHTML(latest.message.by)}：</strong>${escapeHTML(latest.text)} <span style="color:var(--text-sub);font-size:11px;">· ${latest.time}</span>`;
+    } else {
+      previewEl.innerHTML = `<strong>${escapeHTML(latest.by)}：</strong>${escapeHTML(latest.text)} <span style="color:var(--text-sub);font-size:11px;">· ${latest.time}</span>`;
+    }
 
-    const lastSeenId = localStorage.getItem(STORAGE_KEY + "_last_seen_msg") || "";
-    const hasUnread = latest.id !== lastSeenId;
+    const hasUnread = getUnreadMessageInteractions().length > 0;
     dotEl.style.display = hasUnread ? "inline-block" : "none";
     strip.classList.toggle("has-unread", hasUnread);
+    if (navDotEl) navDotEl.style.display = hasUnread ? "block" : "none";
   }
 
   function openMessageBoardModal() {
@@ -7958,9 +8131,7 @@
     document.getElementById("msgCurrentRoleAvatar").innerHTML = renderMemberAvatar(currentRole, 22);
     document.getElementById("newFamilyMsgInput").value = "";
     const msgs = appState.messages || [];
-    if (msgs.length > 0) {
-      localStorage.setItem(STORAGE_KEY + "_last_seen_msg", msgs[0].id);
-    }
+    markMessageInteractionsSeen();
     renderLatestMessageStrip(msgs);
     renderFamilyMessages();
     document.getElementById("messageBoardModal").classList.add("show");
@@ -8031,7 +8202,7 @@
       text,
       replies: []
     });
-    localStorage.setItem(STORAGE_KEY + "_last_seen_msg", appState.messages[0].id);
+    markInteractionSeen("message_interaction", getInteractionTimestamp(appState.messages[0].id));
     input.value = "";
     saveState();
     renderFamilyMessages();
@@ -8055,6 +8226,7 @@
       time: timeStr,
       text
     });
+    markInteractionSeen("message_interaction", getInteractionTimestamp(msg.replies[msg.replies.length - 1].id));
     input.value = "";
     saveState();
     renderFamilyMessages();
