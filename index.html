@@ -2931,7 +2931,7 @@
 </div>
 
 <!-- 底部悬浮购物车条（放在 app-shell 外，避免毛玻璃父级影响 fixed 定位） -->
-<div class="cart-bar" id="floatingCartBar" onclick="openCartDrawer()">
+<div class="cart-bar" id="floatingCartBar" style="display:none;" onclick="openCartDrawer()">
   <div>
     <div style="font-size:13.5px;font-weight:700;" id="cartSummaryTitle">点餐篮 (0道)</div>
     <div style="font-size:11px;color:#D7CCC8;" id="cartSummarySub">食材 ¥0.0 + 10%调料加工费 ¥0.0</div>
@@ -6173,7 +6173,9 @@
 
   function renderBottomBar() {
     const bar = document.getElementById("floatingCartBar");
-    if (currentTab === "orders" || currentTab === "cashier" || currentTab === "chefadmin") {
+    const introGate = document.getElementById("introGate");
+    const isIntroVisible = !!introGate && !introGate.hidden;
+    if (isIntroVisible || currentTab === "orders" || currentTab === "cashier" || currentTab === "chefadmin") {
       bar.style.display = "none";
       return;
     }
@@ -6312,6 +6314,7 @@
     }, 380);
     setTimeout(() => {
       gate.hidden = true;
+      renderBottomBar();
       if (!introMusicMutedByUser) initAutoBgm();
       if (isNamed) checkAndDropDailyPostcard();
     }, 580);
