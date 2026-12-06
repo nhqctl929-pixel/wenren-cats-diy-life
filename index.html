@@ -6311,7 +6311,7 @@
     updateKitchenAvatarPreview();
   }
 
-  function saveWelcomeKitchenName() {
+  async function saveWelcomeKitchenName() {
     const val = (document.getElementById("welcomeKitchenInput").value || "").trim();
     const codeVal = (document.getElementById("welcomeFamilyCodeInput").value || "").trim();
     if (!val) {
@@ -6330,7 +6330,15 @@
     localStorage.setItem(STORAGE_KEY + "_named", "1");
     closeModal("welcomeModal");
     saveState();
-    initializeCloudSync();
+    // 首次建馆时先把新店名与家庭码写入云房间，再重新订阅。
+    // 否则初始化查询可能读到页面打开时自动写入的默认快照，把刚设置的内容覆盖掉。
+    if (cloudReady) {
+      await pushCloudRoom();
+    } else {
+      await initializeCloudSync();
+      await pushCloudRoom();
+    }
+    await initializeCloudSync();
     checkAndDropDailyPostcard();
   }
 
