@@ -2027,6 +2027,166 @@
       display: inline-block;
       animation: noteBounce 1.4s ease-in-out infinite;
     }
+    .music-library-now {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.74);
+      background: linear-gradient(135deg, rgba(255,246,233,0.92), rgba(255,255,255,0.68));
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.82),
+        0 7px 18px rgba(95,67,44,0.07);
+    }
+    .music-library-disc {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFF;
+      font-size: 19px;
+      background: radial-gradient(circle at 35% 30%, #E9A666, #A94D25 72%);
+      box-shadow: inset 0 0 0 6px rgba(255,255,255,0.14), 0 4px 12px rgba(120,65,33,0.2);
+    }
+    .music-library-disc.playing {
+      animation: musicDiscSpin 5s linear infinite;
+    }
+    @keyframes musicDiscSpin {
+      to { transform: rotate(360deg); }
+    }
+    .music-track-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: min(46vh, 330px);
+      overflow-y: auto;
+      margin-top: 10px;
+      padding-right: 2px;
+    }
+    .music-track-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid rgba(230,216,201,0.88);
+      border-radius: 12px;
+      background: rgba(255,255,255,0.68);
+      cursor: pointer;
+      text-align: left;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.76);
+      transition: transform .16s ease, border-color .16s ease, background .16s ease;
+    }
+    .music-track-row.active {
+      border-color: rgba(217,119,54,0.42);
+      background: rgba(255,244,230,0.9);
+    }
+    .music-track-row:active {
+      transform: scale(0.985);
+    }
+    .music-track-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(235,214,193,0.7);
+      color: #A65E31;
+      font-size: 14px;
+    }
+    .music-track-copy {
+      flex: 1;
+      min-width: 0;
+    }
+    .music-track-title {
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .music-track-sub {
+      font-size: 10px;
+      color: var(--text-sub);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .guide-hero {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(255,245,230,0.95), rgba(255,255,255,0.72));
+      border: 1px solid rgba(235,215,192,0.86);
+    }
+    .guide-hero-icon {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 auto;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+      background: rgba(255,255,255,0.76);
+      box-shadow: 0 4px 11px rgba(95,67,44,0.08);
+    }
+    .guide-points {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 11px;
+    }
+    .guide-point {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 9px;
+      border-radius: 10px;
+      background: rgba(250,247,242,0.76);
+      font-size: 11.5px;
+      color: var(--text-main);
+      line-height: 1.48;
+    }
+    .guide-point span:first-child {
+      width: 19px;
+      height: 19px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .guide-step-dots {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 11px;
+    }
+    .guide-step-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 99px;
+      background: #DDD0C2;
+      transition: width .18s ease, background .18s ease;
+    }
+    .guide-step-dot.active {
+      width: 18px;
+      background: var(--primary);
+    }
     @keyframes noteBounce {
       0%, 100% { transform: translateY(0) rotate(0deg); }
       50% { transform: translateY(-2px) rotate(10deg); }
@@ -2188,6 +2348,61 @@
       -webkit-backdrop-filter: blur(18px) saturate(1.12);
     }
     .app-update-banner.show { display: flex; }
+    .app-update-banner.current {
+      border-color: rgba(94,150,106,0.32);
+      background: linear-gradient(90deg, rgba(241,249,242,0.94), rgba(255,253,248,0.9));
+    }
+    .app-update-version-label {
+      display: inline-flex;
+      align-items: center;
+      margin-top: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.72);
+      border: 1px solid rgba(217,119,54,0.2);
+      color: #9B5A31;
+      font-size: 10px;
+      font-weight: 800;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.82);
+    }
+    .app-update-banner.current .app-update-version-label {
+      color: #347642;
+      border-color: rgba(78,154,93,0.25);
+    }
+    .update-version-compare {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .update-version-card {
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 1px solid rgba(232,217,201,0.9);
+      background: rgba(255,255,255,0.64);
+      text-align: center;
+    }
+    .update-version-card.target {
+      border-color: rgba(217,119,54,0.28);
+      background: linear-gradient(145deg, rgba(255,244,230,0.92), rgba(255,252,247,0.82));
+    }
+    .update-version-card span {
+      display: block;
+      font-size: 10px;
+      color: var(--text-sub);
+    }
+    .update-version-card strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: var(--text-main);
+    }
+    .update-version-arrow {
+      color: var(--primary);
+      font-size: 17px;
+      font-weight: 800;
+    }
     .gameplay-strip {
       margin: 7px 12px 0;
       padding: 8px 10px;
@@ -3057,13 +3272,13 @@
         <span class="env-pill" id="seasonPillBtn" onclick="cycleSeasonTheme()" title="点击切换四季主题UI">
           <span id="seasonIcon">❄️</span><span id="seasonLabel">冬季暖阳</span>
         </span>
-        <span class="weather-tip-text" id="weatherTipDisplay" onclick="handleWeatherAreaClick()" title="点击刷新天气，长按查看15天天气">
+        <span class="weather-tip-text" id="weatherTipDisplay" onclick="handleWeatherAreaClick()" title="单击刷新天气，双击查看15天天气">
           正在获取当地天气...
         </span>
-        <span class="env-pill" id="weatherBadgeBtn" onclick="handleWeatherAreaClick()" style="background:#FFF;border:1px solid var(--border-soft);color:var(--text-main);" title="长按查看15天天气">
+        <span class="env-pill" id="weatherBadgeBtn" onclick="handleWeatherAreaClick()" style="background:#FFF;border:1px solid var(--border-soft);color:var(--text-main);" title="单击刷新天气，双击查看15天天气">
           <span id="weatherIcon">🌤️</span><span id="weatherTempText">定位中</span>
         </span>
-        <button class="music-pill" id="bgmToggleBtn" onclick="toggleBgm()" title="开启/暂停治愈背景音乐">
+        <button class="music-pill" id="bgmToggleBtn" onclick="openMusicLibraryModal()" title="打开音乐播放列表与本地音乐上传">
           <span class="music-note-spin">🎵</span><span id="bgmStatusText">音乐</span>
         </button>
       </div>
@@ -3222,6 +3437,7 @@
       <div style="min-width:0;flex:1;">
         <div id="appUpdateTitle" style="font-size:12px;font-weight:800;color:#9A4D1C;">✨ 版本检查</div>
         <div id="appUpdateMessage" style="font-size:11px;color:#7A5A43;margin-top:2px;">点击更新后即可使用新版，家庭数据不会丢失。</div>
+        <span class="app-update-version-label" id="appUpdateCurrentVersion">当前版本：文人与猫1.0</span>
       </div>
       <button type="button" class="cart-submit" id="appUpdateActionBtn" style="padding:6px 10px;font-size:11px;" onclick="checkForAppUpdateNow()">检查更新</button>
     </div>
@@ -3303,7 +3519,7 @@
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
           <div>
             <div style="font-size:13px;font-weight:800;color:var(--text-main);">✨ 家人星座小卡</div>
-            <div style="font-size:9.5px;color:var(--text-sub);margin-top:2px;">生日自动识别星座 · 仅供生活娱乐</div>
+            <div id="horoscopeDateHint" style="font-size:9.5px;color:var(--text-sub);margin-top:2px;">每日自动更新 · 同一天结果固定 · 仅供生活娱乐</div>
           </div>
           <button type="button" class="mini-edit-btn" onclick="openHoroscopeProfileModal()">设置生日</button>
         </div>
@@ -3482,6 +3698,86 @@
   </button>
 </div>
 
+<!-- 版本更新确认：先说明版本差异，由用户主动确认后再刷新 -->
+<div class="modal-mask center-modal" id="appUpdateConfirmModal" onclick="closeModal('appUpdateConfirmModal')">
+  <div class="welcome-card" style="max-width:370px;" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+      <div>
+        <div style="font-size:11px;font-weight:800;color:var(--primary);letter-spacing:.08em;">WENREN & CATS UPDATE</div>
+        <h3 style="font-size:18px;color:var(--text-main);margin-top:3px;">发现新版本啦</h3>
+      </div>
+      <span onclick="closeModal('appUpdateConfirmModal')" style="cursor:pointer;font-size:18px;color:var(--text-sub);">✕</span>
+    </div>
+    <div class="update-version-compare">
+      <div class="update-version-card">
+        <span>当前使用</span>
+        <strong id="appUpdateCurrentVersionText">文人与猫1.0</strong>
+      </div>
+      <div class="update-version-arrow">→</div>
+      <div class="update-version-card target">
+        <span>可更新至</span>
+        <strong id="appUpdateTargetVersionText">文人与猫新版</strong>
+      </div>
+    </div>
+    <div id="appUpdateConfirmMessage" style="font-size:11.5px;color:var(--text-sub);line-height:1.55;margin-top:11px;padding:9px 10px;border-radius:10px;background:rgba(250,247,242,0.8);">
+      更新时会保留订单、留言、日历和生活馆设置。
+    </div>
+    <div style="display:flex;gap:8px;margin-top:13px;">
+      <button type="button" class="cal-nav-btn" style="flex:1;padding:9px;" onclick="closeModal('appUpdateConfirmModal')">暂不更新</button>
+      <button type="button" class="cart-submit" style="flex:1.35;padding:9px 12px;" onclick="confirmAppUpdate()">确认更新</button>
+    </div>
+    <div style="font-size:10.5px;color:#9A8171;text-align:center;margin-top:8px;">点击确认后才会载入新版本</div>
+  </div>
+</div>
+
+<!-- 背景音乐播放列表与本地音乐上传 -->
+<div class="modal-mask center-modal" id="musicLibraryModal" onclick="closeModal('musicLibraryModal')">
+  <div class="welcome-card" style="max-width:390px;" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+      <div>
+        <div style="font-size:10.5px;font-weight:800;color:var(--primary);letter-spacing:.08em;">WENREN & CATS MUSIC</div>
+        <h3 style="font-size:17.5px;color:var(--text-main);margin-top:3px;">生活馆背景音乐</h3>
+      </div>
+      <span onclick="closeModal('musicLibraryModal')" style="cursor:pointer;font-size:18px;color:var(--text-sub);">✕</span>
+    </div>
+    <div class="music-library-now" style="margin-top:11px;">
+      <div class="music-library-disc" id="musicLibraryDisc">♫</div>
+      <div style="flex:1;min-width:0;">
+        <div id="musicNowTitle" style="font-size:13px;font-weight:800;color:var(--text-main);">温暖客厅</div>
+        <div id="musicNowSub" style="font-size:10.5px;color:var(--text-sub);margin-top:2px;">轻柔治愈 · 循环播放</div>
+      </div>
+      <button type="button" class="cart-submit" id="musicPlayPauseBtn" style="padding:7px 11px;font-size:11px;" onclick="toggleBgm();renderMusicLibrary();">播放</button>
+    </div>
+    <div style="display:flex;gap:7px;margin-top:9px;">
+      <button type="button" class="cal-nav-btn" style="flex:1;padding:8px 10px;font-size:11.5px;" onclick="document.getElementById('customMusicFileInput').click()">＋ 上传本地音乐</button>
+      <button type="button" class="cal-nav-btn" style="padding:8px 10px;font-size:11.5px;" onclick="toggleBgm();renderMusicLibrary();">播放/暂停</button>
+    </div>
+    <input type="file" id="customMusicFileInput" accept="audio/*" style="display:none;" onchange="handleCustomMusicUpload(event)" />
+    <div class="music-track-list" id="musicTrackList"></div>
+    <div style="font-size:10px;color:#9A8171;line-height:1.45;margin-top:8px;">内置曲目为轻柔氛围音乐；自定义音乐只保存在当前设备，不会上传到云端。</div>
+  </div>
+</div>
+
+<!-- 新用户分页使用手册 -->
+<div class="modal-mask center-modal" id="newbieGuideModal" onclick="closeNewbieGuide()">
+  <div class="welcome-card" style="max-width:385px;" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+      <div>
+        <div style="font-size:10.5px;font-weight:800;color:var(--primary);letter-spacing:.08em;">WENREN & CATS GUIDE</div>
+        <h3 style="font-size:18px;color:var(--text-main);margin-top:3px;">新用户使用手册</h3>
+      </div>
+      <span onclick="closeNewbieGuide()" style="cursor:pointer;font-size:18px;color:var(--text-sub);">✕</span>
+    </div>
+    <div id="guideCardContent" style="margin-top:11px;"></div>
+    <div class="guide-step-dots" id="guideStepDots"></div>
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <button type="button" class="cal-nav-btn" id="guidePrevBtn" style="flex:1;padding:9px;" onclick="changeGuidePage(-1)">上一页</button>
+      <button type="button" class="cart-submit" id="guideNextBtn" style="flex:1.25;padding:9px 12px;" onclick="changeGuidePage(1)">下一页</button>
+    </div>
+    <div style="font-size:10px;color:#9A8171;text-align:center;margin-top:7px;">以后可从店铺头像里的“使用手册”再次打开</div>
+  </div>
+</div>
+
 <!-- 首次进入：创建厨房设家庭码 OR 输入家庭码直接进入 -->
 <div class="modal-mask center-modal" id="welcomeModal">
   <div class="welcome-card" onclick="event.stopPropagation()">
@@ -3527,6 +3823,7 @@
         <div class="chip" onclick="setWelcomePreset('文人与猫生活馆')">文人与猫生活馆</div>
       </div>
       <button class="cart-submit" style="width:100%;padding:11px;font-size:14.5px;margin-top:4px;" onclick="saveWelcomeKitchenName()">保存并进入生活馆</button>
+      <button type="button" class="cal-nav-btn" style="width:100%;padding:9px;margin-top:9px;color:var(--primary);border-color:rgba(217,119,54,0.28);font-size:11.5px;font-weight:700;" onclick="openNewbieGuide(0)">📖 新用户使用手册</button>
       <button type="button" class="cal-nav-btn" style="width:100%;padding:9px;margin-top:9px;color:#B33A2F;border-color:#E7C2BC;font-size:11.5px;" onclick="clearCurrentUserDataAndRestart()">清除此用户的本机数据并重新开始</button>
       <div style="font-size:10.5px;color:#9A8171;margin-top:5px;text-align:center;">只清除当前链接用户保存在本机的数据，不影响其他用户。</div>
     </div>
@@ -4804,7 +5101,8 @@
   const STORAGE_KEY = resolveScopedStorageKey();
   const SUPABASE_URL = "https://extbwwdqwhcaeyazrkvd.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_BOtKzJWi3mAZMq3mvnR4WA_SEKe-6hq";
-  const APP_BUILD_VERSION = "2026.12.07.5";
+  const APP_VERSION_NAME = "文人与猫1.0";
+  const APP_BUILD_VERSION = "1.0.0";
   const RUNTIME_CONFIG_ROOM_ID = "wenren_runtime_config_20261207";
   const DEFAULT_RUNTIME_CONFIG = {
     appVersion: APP_BUILD_VERSION,
@@ -4857,6 +5155,22 @@
     { key: "capricorn", name: "摩羯座", symbol: "♑", start: [12, 22], end: [1, 19], element: "土象", color: "深咖色", dish: "土豆胡萝卜焖牛腩", dishes: ["土豆胡萝卜焖牛腩", "家常猪肉炖老豆腐", "家常红烧小排骨"], suitable: ["完成计划清单", "整理长期安排", "稳稳吃顿热饭"], avoid: ["只顾工作忽略休息", "把压力闷在心里"] },
     { key: "aquarius", name: "水瓶座", symbol: "♒", start: [1, 20], end: [2, 18], element: "风象", color: "电光蓝", dish: "手打香水柠檬茶", dishes: ["手打香水柠檬茶", "白灼广东菜心", "蒜蓉粉丝蒸基围虾"], suitable: ["尝试新玩法", "换个桌面或房间布置", "提出新鲜想法"], avoid: ["为了不同而不同", "忽略现实细节"] },
     { key: "pisces", name: "双鱼座", symbol: "♓", start: [2, 19], end: [3, 20], element: "水象", color: "海盐蓝", dish: "西红柿滑牛肉汤", dishes: ["西红柿滑牛肉汤", "蒜蓉上汤嫩菠菜", "番茄炒蛋"], suitable: ["听音乐放松", "整理照片和回忆", "给猫咪拍照"], avoid: ["沉浸坏情绪", "答应超出精力的事"] }
+  ];
+  const HOROSCOPE_ELEMENT_CATEGORIES = {
+    "火象": ["招牌菜", "快手家常", "暖冬火锅"],
+    "土象": ["招牌菜", "暖胃汤羹", "主食饮品"],
+    "风象": ["清淡时蔬", "快手家常", "主食饮品"],
+    "水象": ["暖胃汤羹", "清淡时蔬", "火锅配菜"]
+  };
+  const HOROSCOPE_SUITABLE_POOL = [
+    "认真吃一顿热乎饭", "给家人留一句暖心话", "整理一个生活小角落", "列好今天的采购清单",
+    "陪猫咪玩一会儿", "散步十分钟", "尝试一道新菜", "早点放下手机休息",
+    "记录今天的小确幸", "把待办按轻重缓急排好", "给房间通通风", "泡一杯喜欢的茶"
+  ];
+  const HOROSCOPE_AVOID_POOL = [
+    "空腹忙太久", "一次安排太多事", "把坏情绪带回家", "冲动下单或囤货", "因为小事争执",
+    "熬夜刷手机", "忘记喝水", "敷衍吃饭", "反复比较而迟迟不决定", "答应超出精力的事",
+    "临时打乱重要计划", "把压力一直闷在心里"
   ];
   const ALMANAC_GLOSSARY = {
     "祭祀": "祭拜、追思或传统祈愿仪式。",
@@ -4986,23 +5300,26 @@
       runtimeConfig.appVersion !== APP_BUILD_VERSION;
     appUpdateAvailable = !!hasUpdate;
     banner.classList.toggle("show", runtimeConfig.features.updateNotice !== false && currentTab === "cashier");
+    banner.classList.toggle("current", !hasUpdate);
     if (versionDot) versionDot.style.display = hasUpdate ? "block" : "none";
     const messageEl = document.getElementById("appUpdateMessage");
     const titleEl = document.getElementById("appUpdateTitle");
     const actionBtn = document.getElementById("appUpdateActionBtn");
+    const currentVersionEl = document.getElementById("appUpdateCurrentVersion");
+    if (currentVersionEl) currentVersionEl.textContent = `当前版本：${APP_VERSION_NAME}`;
     if (hasUpdate) {
-      if (titleEl) titleEl.textContent = "✨ 文人与猫有新版本啦";
+      if (titleEl) titleEl.textContent = "✨ 发现文人与猫新版本";
       if (messageEl) {
         messageEl.textContent = runtimeConfig.updateMessage ||
-          "点击更新后即可使用新版，订单、留言和家庭数据都会保留。";
+          "可以先查看版本说明，再决定是否更新。";
       }
       if (actionBtn) {
-        actionBtn.textContent = "立即更新";
-        actionBtn.onclick = applyAppUpdate;
+        actionBtn.textContent = "查看更新";
+        actionBtn.onclick = openAppUpdateConfirm;
       }
     } else {
-      if (titleEl) titleEl.textContent = "✨ 版本检查";
-      if (messageEl) messageEl.textContent = "当前已是最新版本，也可以手动检查一次云端更新。";
+      if (titleEl) titleEl.textContent = "✨ 当前已是最新版本";
+      if (messageEl) messageEl.textContent = "订单、留言、日历和生活馆设置都会持续同步保留。";
       if (actionBtn) {
         actionBtn.textContent = "检查更新";
         actionBtn.onclick = checkForAppUpdateNow;
@@ -5063,6 +5380,42 @@
       .subscribe();
   }
 
+  function formatAppVersionLabel(version) {
+    const raw = String(version || "").trim();
+    if (!raw || raw === APP_BUILD_VERSION) return APP_VERSION_NAME;
+    const semver = raw.match(/^(\d+)\.(\d+)(?:\.(\d+))?$/);
+    if (semver) {
+      const [, major, minor, patch] = semver;
+      return patch && patch !== "0"
+        ? `文人与猫${major}.${minor}.${patch}`
+        : `文人与猫${major}.${minor}`;
+    }
+    return `版本 ${raw}`;
+  }
+
+  function openAppUpdateConfirm() {
+    if (!appUpdateAvailable) {
+      showGameToast("当前已是最新版本");
+      return;
+    }
+    const currentEl = document.getElementById("appUpdateCurrentVersionText");
+    const targetEl = document.getElementById("appUpdateTargetVersionText");
+    const messageEl = document.getElementById("appUpdateConfirmMessage");
+    if (currentEl) currentEl.textContent = APP_VERSION_NAME;
+    if (targetEl) targetEl.textContent = formatAppVersionLabel(runtimeConfig.appVersion);
+    if (messageEl) {
+      messageEl.textContent = runtimeConfig.updateMessage
+        ? `${runtimeConfig.updateMessage}。更新会保留订单、留言、日历和生活馆设置。`
+        : "更新会保留订单、留言、日历和生活馆设置。确认后才会载入新版本。";
+    }
+    document.getElementById("appUpdateConfirmModal").classList.add("show");
+  }
+
+  function confirmAppUpdate() {
+    closeModal("appUpdateConfirmModal");
+    applyAppUpdate();
+  }
+
   function applyAppUpdate() {
     const url = new URL(window.location.href);
     url.searchParams.set("v", runtimeConfig.appVersion || String(Date.now()));
@@ -5072,7 +5425,7 @@
   async function checkForAppUpdateNow() {
     await loadRuntimeConfig();
     if (appUpdateAvailable) {
-      showGameToast("发现新版本，请点击“立即更新”");
+      openAppUpdateConfirm();
     } else {
       showGameToast("当前已是最新版本");
     }
@@ -5275,8 +5628,7 @@
   let weatherState = { icon: "🌤️", temp: "定位中", tip: "正在获取当地实时天气，为你推荐今日菜单..." };
   let weatherForecastDays = [];
   let weatherForecastTimezone = "";
-  let weatherLongPressTimer = null;
-  let weatherLongPressTriggered = false;
+  let weatherDoubleTapTimer = null;
   let weatherRequestInFlight = false;
 
   let pendingNewDishImg = "";
@@ -5602,7 +5954,7 @@
     renderAll();
     initializeCloudSync();
     startRuntimeConfigSync();
-    initWeatherLongPress();
+    initWeatherGestures();
     syncIntroViewportHeight();
     startIntroAmbientMusic();
 
@@ -7094,26 +7446,57 @@
     return Math.abs(hash);
   }
 
+  function pickDailyValues(values, base, salt, count) {
+    const pool = uniqueLabels(Array.isArray(values) ? values : []);
+    if (!pool.length) return [];
+    return pool
+      .map((value, index) => ({
+        value,
+        score: seededNumber(`${base}_${salt}_${value}`, salt + index * 17)
+      }))
+      .sort((a, b) => a.score - b.score)
+      .slice(0, Math.min(count, pool.length))
+      .map(item => item.value);
+  }
+
   function getDailyHoroscope(sign, dateKey) {
     if (!sign) return null;
     const base = `${sign.key}_${dateKey}`;
     const overall = 68 + seededNumber(base, 11) % 27;
     const mood = 65 + seededNumber(base, 23) % 31;
     const luck = 66 + seededNumber(base, 37) % 31;
-    const dishes = Array.isArray(sign.dishes) && sign.dishes.length > 0
+    const preferred = Array.isArray(sign.dishes) && sign.dishes.length > 0
       ? sign.dishes
-      : [sign.dish];
-    const dishOffset = seededNumber(base, 53) % dishes.length;
-    const luckyDishes = Array.from({ length: Math.min(3, dishes.length) }, (_, idx) =>
-      dishes[(dishOffset + idx) % dishes.length]
+      : [sign.dish].filter(Boolean);
+    const availableDishes = (appState.dishes || []).filter(d => !d.soldOut).map(d => d.name);
+    const categoryPool = availableDishes.length > 0
+      ? appState.dishes
+          .filter(d => !d.soldOut && (HOROSCOPE_ELEMENT_CATEGORIES[sign.element] || []).includes(d.cat))
+          .map(d => d.name)
+      : [];
+    const firstLuckyDish = pickDailyValues(preferred, base, 53, 1)[0] || sign.dish;
+    const rotatingDishes = pickDailyValues(
+      [...categoryPool, ...availableDishes, ...preferred],
+      base,
+      59,
+      9
     );
+    const luckyDishes = uniqueLabels([firstLuckyDish, ...rotatingDishes]).slice(0, 3);
+    const suitable = uniqueLabels([
+      ...pickDailyValues(sign.suitable || [], base, 67, 1),
+      ...pickDailyValues(HOROSCOPE_SUITABLE_POOL, base, 71, 5)
+    ]).slice(0, 3);
+    const avoid = uniqueLabels([
+      ...pickDailyValues(sign.avoid || [], base, 79, 1),
+      ...pickDailyValues(HOROSCOPE_AVOID_POOL, base, 83, 5)
+    ]).slice(0, 3);
     return {
       overall,
       mood,
       luck,
       number: 1 + seededNumber(base, 41) % 9,
-      suitable: sign.suitable || [],
-      avoid: sign.avoid || [],
+      suitable,
+      avoid,
       color: sign.color,
       dishes: luckyDishes
     };
@@ -7149,6 +7532,10 @@
   function renderHoroscopeCard(dateKey) {
     const box = document.getElementById("horoscopeContent");
     if (!box) return;
+    const dateHint = document.getElementById("horoscopeDateHint");
+    if (dateHint) {
+      dateHint.textContent = `${dateKey === getTodayStr() ? "今日" : `${dateKey} `}专属 · 每日自动轮换 · 同一天结果固定`;
+    }
     const members = (appState.members || []).map(member => {
       const birthday = normalizeBirthdayRecord(appState.memberBirthdays?.[member.name]);
       const sign = birthday ? getZodiacSignForBirthday(birthday) : null;
@@ -7619,41 +8006,24 @@
     return { icon: "☀️", label: "晴朗" };
   }
 
-  function beginWeatherLongPress() {
-    weatherLongPressTriggered = false;
-    if (weatherLongPressTimer) clearTimeout(weatherLongPressTimer);
-    weatherLongPressTimer = setTimeout(() => {
-      weatherLongPressTriggered = true;
-      openWeatherForecastModal();
-    }, 650);
-  }
-
-  function endWeatherLongPress() {
-    if (weatherLongPressTimer) clearTimeout(weatherLongPressTimer);
-    weatherLongPressTimer = null;
-  }
-
   function handleWeatherAreaClick() {
-    if (weatherLongPressTriggered) {
-      weatherLongPressTriggered = false;
+    if (weatherDoubleTapTimer) {
+      clearTimeout(weatherDoubleTapTimer);
+      weatherDoubleTapTimer = null;
+      openWeatherForecastModal();
       return;
     }
-    fetchRealtimeWeather(true);
+    weatherDoubleTapTimer = setTimeout(() => {
+      weatherDoubleTapTimer = null;
+      fetchRealtimeWeather(true);
+    }, 320);
   }
 
-  function initWeatherLongPress() {
+  function initWeatherGestures() {
     ["weatherTipDisplay", "weatherBadgeBtn"].forEach(id => {
       const el = document.getElementById(id);
-      if (!el || el.dataset.longPressBound === "1") return;
-      el.dataset.longPressBound = "1";
-      el.addEventListener("pointerdown", beginWeatherLongPress);
-      el.addEventListener("pointerup", endWeatherLongPress);
-      el.addEventListener("pointercancel", endWeatherLongPress);
-      el.addEventListener("pointerleave", endWeatherLongPress);
-      el.addEventListener("contextmenu", event => {
-        event.preventDefault();
-        openWeatherForecastModal();
-      });
+      if (!el) return;
+      el.style.touchAction = "manipulation";
     });
   }
 
@@ -7829,6 +8199,7 @@
       renderBottomBar();
       if (!introMusicMutedByUser) initAutoBgm();
       if (isNamed) checkAndDropDailyPostcard();
+      maybeOpenNewbieGuideForFirstUse();
     }, 580);
   }
 
@@ -8865,6 +9236,51 @@
     174.61, 220.00, 261.63, 349.23, 392.00, 349.23, 261.63, 220.00,
     196.00, 246.94, 293.66, 392.00, 440.00, 392.00, 293.66, 246.94
   ];
+  const BUILTIN_MUSIC_TRACKS = [
+    {
+      id: "builtin_warm",
+      title: "温暖客厅",
+      subtitle: "木色灯光 · 轻柔钢琴",
+      icon: "♫",
+      interval: 680,
+      wave: "sine",
+      notes: BGM_NOTES
+    },
+    {
+      id: "builtin_rain",
+      title: "雨夜书房",
+      subtitle: "安静雨声感 · 慢节拍",
+      icon: "☂",
+      interval: 820,
+      wave: "triangle",
+      notes: [293.66, 349.23, 440.00, 523.25, 440.00, 349.23, 261.63, 293.66, 392.00, 466.16, 392.00, 311.13]
+    },
+    {
+      id: "builtin_catnap",
+      title: "猫咪午睡",
+      subtitle: "软乎乎 · 慢悠悠",
+      icon: "🐾",
+      interval: 590,
+      wave: "sine",
+      notes: [261.63, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66, 349.23, 440.00, 523.25, 440.00, 349.23]
+    },
+    {
+      id: "builtin_dinner",
+      title: "灯火晚餐",
+      subtitle: "回家吃饭 · 暖暖收尾",
+      icon: "⌂",
+      interval: 730,
+      wave: "sine",
+      notes: [196.00, 246.94, 293.66, 392.00, 349.23, 293.66, 220.00, 261.63, 329.63, 392.00, 329.63, 261.63]
+    }
+  ];
+  let customMusicTracks = [];
+  let customAudioElement = null;
+  let customAudioObjectUrl = "";
+  const MUSIC_DB_NAME = "wenren_cats_music_v1";
+  const MUSIC_STORE_NAME = "music_tracks";
+  const MUSIC_PREF_KEY = `${STORAGE_KEY}_music_track`;
+  let activeMusicTrackId = localStorage.getItem(MUSIC_PREF_KEY) || BUILTIN_MUSIC_TRACKS[0].id;
 
   const INTRO_BGM_NOTES = [392.00, 493.88, 523.25, 493.88, 440.00, 392.00, 329.63, 392.00, 523.25, 587.33, 523.25, 440.00];
   let introBgmPlaying = false;
@@ -8984,12 +9400,246 @@
     beginIntroMusicLoop();
   }
 
-  function playGentlePianoNote(freq) {
+  function getActiveMusicTrack() {
+    const found = [...BUILTIN_MUSIC_TRACKS, ...customMusicTracks].find(track => track.id === activeMusicTrackId);
+    if (found) return found;
+    if (String(activeMusicTrackId).startsWith("custom_")) {
+      return { id: activeMusicTrackId, title: "我的本地音乐", subtitle: "仅当前用户", icon: "♬", kind: "custom" };
+    }
+    return BUILTIN_MUSIC_TRACKS[0];
+  }
+
+  function openMusicDb() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) {
+        reject(new Error("当前浏览器不支持本地音乐存储"));
+        return;
+      }
+      const request = indexedDB.open(MUSIC_DB_NAME, 1);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains(MUSIC_STORE_NAME)) {
+          db.createObjectStore(MUSIC_STORE_NAME, { keyPath: "id" });
+        }
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error("无法打开本地音乐库"));
+    });
+  }
+
+  async function loadCustomMusicLibrary() {
+    try {
+      const db = await openMusicDb();
+      const records = await new Promise((resolve, reject) => {
+        const tx = db.transaction(MUSIC_STORE_NAME, "readonly");
+        const request = tx.objectStore(MUSIC_STORE_NAME).getAll();
+        request.onsuccess = () => resolve(request.result || []);
+        request.onerror = () => reject(request.error);
+      });
+      customMusicTracks = records
+        .filter(record => record.owner === STORAGE_KEY)
+        .map(record => ({
+          id: record.id,
+          title: record.title,
+          subtitle: record.subtitle || "本地音乐 · 仅当前用户",
+          icon: "♬",
+          kind: "custom",
+          size: record.size || 0
+        }));
+      renderMusicLibrary();
+    } catch (error) {
+      console.warn("本地音乐库读取失败:", error.message || error);
+    }
+  }
+
+  async function getCustomMusicRecord(trackId) {
+    const db = await openMusicDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(MUSIC_STORE_NAME, "readonly");
+      const request = tx.objectStore(MUSIC_STORE_NAME).get(trackId);
+      request.onsuccess = () => {
+        const record = request.result || null;
+        resolve(record?.owner === STORAGE_KEY ? record : null);
+      };
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  async function saveCustomMusicRecord(record) {
+    const db = await openMusicDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(MUSIC_STORE_NAME, "readwrite");
+      tx.objectStore(MUSIC_STORE_NAME).put(record);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error || new Error("音乐保存失败"));
+    });
+  }
+
+  async function removeCustomMusicRecord(trackId) {
+    const db = await openMusicDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(MUSIC_STORE_NAME, "readwrite");
+      tx.objectStore(MUSIC_STORE_NAME).delete(trackId);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error || new Error("音乐删除失败"));
+    });
+  }
+
+  function renderMusicLibrary() {
+    const list = document.getElementById("musicTrackList");
+    if (!list) return;
+    const active = getActiveMusicTrack();
+    const nowTitle = document.getElementById("musicNowTitle");
+    const nowSub = document.getElementById("musicNowSub");
+    const playBtn = document.getElementById("musicPlayPauseBtn");
+    const disc = document.getElementById("musicLibraryDisc");
+    if (nowTitle) nowTitle.textContent = active.title;
+    if (nowSub) nowSub.textContent = active.subtitle || "轻柔治愈 · 循环播放";
+    if (playBtn) playBtn.textContent = bgmPlaying ? "暂停" : "播放";
+    if (disc) disc.classList.toggle("playing", bgmPlaying);
+
+    const tracks = [...BUILTIN_MUSIC_TRACKS, ...customMusicTracks];
+    list.innerHTML = tracks.map(track => `
+      <div class="music-track-row ${track.id === activeMusicTrackId ? "active" : ""}" role="button" tabindex="0" onclick="selectMusicTrack('${track.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
+        <div class="music-track-icon">${track.icon || "♫"}</div>
+        <div class="music-track-copy">
+          <div class="music-track-title">${escapeHTML(track.title)}</div>
+          <div class="music-track-sub">${escapeHTML(track.subtitle || "")}</div>
+        </div>
+        ${track.kind === "custom"
+          ? `<button type="button" class="mini-edit-btn" style="margin-left:0;color:#B33A2F;border-color:#E7C2BC;background:#FFF7F5;" onclick="event.stopPropagation();deleteCustomMusicTrack('${track.id}')">删除</button>`
+          : `<span style="font-size:10px;color:var(--text-sub);">${track.id === activeMusicTrackId ? "当前" : "选择"}</span>`
+        }
+      </div>
+    `).join("");
+  }
+
+  function openMusicLibraryModal() {
+    renderMusicLibrary();
+    document.getElementById("musicLibraryModal").classList.add("show");
+  }
+
+  function persistMusicChoice() {
+    try {
+      localStorage.setItem(MUSIC_PREF_KEY, activeMusicTrackId);
+    } catch (e) {}
+  }
+
+  function disposeCustomAudioSource() {
+    if (customAudioElement) {
+      customAudioElement.pause();
+      customAudioElement.src = "";
+      customAudioElement = null;
+    }
+    if (customAudioObjectUrl) {
+      URL.revokeObjectURL(customAudioObjectUrl);
+      customAudioObjectUrl = "";
+    }
+  }
+
+  async function playCustomMusicTrack(trackId) {
+    try {
+      const record = await getCustomMusicRecord(trackId);
+      if (!record?.blob) throw new Error("没有找到这首本地音乐");
+      disposeCustomAudioSource();
+      if (bgmTimer) clearInterval(bgmTimer);
+      bgmTimer = null;
+      customAudioObjectUrl = URL.createObjectURL(record.blob);
+      customAudioElement = new Audio(customAudioObjectUrl);
+      customAudioElement.loop = true;
+      customAudioElement.volume = 0.56;
+      await customAudioElement.play();
+      bgmPlaying = true;
+    } catch (error) {
+      bgmPlaying = false;
+      console.warn("本地音乐播放失败:", error.message || error);
+      showGameToast("请在音乐面板里轻触播放按钮启动本地音乐");
+      if (activeMusicTrackId === trackId) {
+        activeMusicTrackId = BUILTIN_MUSIC_TRACKS[0].id;
+        persistMusicChoice();
+      }
+    }
+    updateBgmButtonUI();
+    renderMusicLibrary();
+  }
+
+  async function selectMusicTrack(trackId) {
+    activeMusicTrackId = trackId;
+    persistMusicChoice();
+    if (bgmTimer) clearInterval(bgmTimer);
+    bgmTimer = null;
+    disposeCustomAudioSource();
+    bgmPlaying = false;
+    const track = getActiveMusicTrack();
+    if (track.kind === "custom" || String(track.id).startsWith("custom_")) {
+      await playCustomMusicTrack(trackId);
+    } else {
+      ensureAudioContext();
+      if (audioCtx?.state === "suspended") {
+        try { await audioCtx.resume(); } catch (e) {}
+      }
+      startBgmLoop();
+    }
+    renderMusicLibrary();
+  }
+
+  async function handleCustomMusicUpload(event) {
+    const input = event.target;
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file) return;
+    if (file.size > 25 * 1024 * 1024) {
+      showGameToast("音乐文件请控制在25MB以内");
+      return;
+    }
+    const trackId = `custom_${Date.now()}`;
+    const title = file.name.replace(/\.[^.]+$/, "").slice(0, 40) || "我的音乐";
+    try {
+      await saveCustomMusicRecord({
+        id: trackId,
+        owner: STORAGE_KEY,
+        title,
+        subtitle: "本地音乐 · 仅当前用户",
+        blob: file,
+        size: file.size,
+        createdAt: Date.now()
+      });
+      customMusicTracks.push({ id: trackId, title, subtitle: "本地音乐 · 仅当前用户", icon: "♬", kind: "custom", size: file.size });
+      activeMusicTrackId = trackId;
+      persistMusicChoice();
+      renderMusicLibrary();
+      await playCustomMusicTrack(trackId);
+      showGameToast("本地音乐已加入播放列表");
+    } catch (error) {
+      alert(`音乐保存失败：${error.message || "请换一个文件再试"}`);
+    }
+  }
+
+  function deleteCustomMusicTrack(trackId) {
+    const track = customMusicTracks.find(item => item.id === trackId);
+    openAppConfirm(`确定从本机删除《${track?.title || "这首音乐"}》吗？不会影响其他家人。`, async () => {
+      if (activeMusicTrackId === trackId) {
+        bgmPlaying = false;
+        if (bgmTimer) clearInterval(bgmTimer);
+        disposeCustomAudioSource();
+        activeMusicTrackId = BUILTIN_MUSIC_TRACKS[0].id;
+        persistMusicChoice();
+      }
+      try {
+        await removeCustomMusicRecord(trackId);
+        customMusicTracks = customMusicTracks.filter(item => item.id !== trackId);
+      } catch (e) {}
+      updateBgmButtonUI();
+      renderMusicLibrary();
+    });
+  }
+
+  function playGentlePianoNote(freq, track = getActiveMusicTrack()) {
     if (!audioCtx || audioCtx.state !== "running") return;
     const now = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
-    osc.type = "sine";
+    osc.type = track?.wave || "sine";
     osc.frequency.setValueAtTime(freq, now);
 
     // 柔和起音与长延音，音量轻柔不刺耳
@@ -9004,15 +9654,24 @@
   }
 
   function startBgmLoop() {
+    const track = getActiveMusicTrack();
+    if (track.kind === "custom" || String(track.id).startsWith("custom_")) {
+      playCustomMusicTrack(track.id);
+      return;
+    }
     if (bgmTimer) clearInterval(bgmTimer);
+    disposeCustomAudioSource();
     bgmPlaying = true;
+    bgmStep = 0;
     updateBgmButtonUI();
     bgmTimer = setInterval(() => {
       if (!bgmPlaying) return;
-      const freq = BGM_NOTES[bgmStep % BGM_NOTES.length];
-      playGentlePianoNote(freq);
+      const notes = track.notes || BGM_NOTES;
+      const freq = notes[bgmStep % notes.length];
+      playGentlePianoNote(freq, track);
       bgmStep += 1;
-    }, 680);
+    }, track.interval || 680);
+    renderMusicLibrary();
   }
 
   function updateBgmButtonUI() {
@@ -9026,6 +9685,10 @@
       btn.classList.remove("playing");
       txt.textContent = "静音";
     }
+    const playBtn = document.getElementById("musicPlayPauseBtn");
+    const disc = document.getElementById("musicLibraryDisc");
+    if (playBtn) playBtn.textContent = bgmPlaying ? "暂停" : "播放";
+    if (disc) disc.classList.toggle("playing", bgmPlaying);
   }
 
   function initAutoBgm() {
@@ -9058,17 +9721,155 @@
   }
 
   function toggleBgm() {
-    if (!audioCtx) initAutoBgm();
-    if (audioCtx.state === "suspended") {
-      audioCtx.resume();
-    }
     if (bgmPlaying) {
       bgmPlaying = false;
       if (bgmTimer) clearInterval(bgmTimer);
+      bgmTimer = null;
+      if (customAudioElement) customAudioElement.pause();
       updateBgmButtonUI();
+      renderMusicLibrary();
     } else {
+      const active = getActiveMusicTrack();
+      if (!(active.kind === "custom" || String(active.id).startsWith("custom_"))) {
+        if (!audioCtx) ensureAudioContext();
+        if (audioCtx?.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+      }
       startBgmLoop();
     }
+  }
+
+  const NEWBIE_GUIDE_PAGES = [
+    {
+      icon: "🏠",
+      title: "先认识生活馆",
+      intro: "顶部可以切换家人和大厨身份，点店铺头像可以改店名、头像或打开这份手册。",
+      points: [
+        "家人负责点餐、买菜和评价，大厨负责接单、制作和出锅。",
+        "单击天气刷新当天天气，双击天气打开未来15天天气。",
+        "点顶部音乐可以切换曲目，也能上传自己的本地音乐。"
+      ]
+    },
+    {
+      icon: "🍲",
+      title: "家庭点餐",
+      intro: "左边选大类，右边横向选择小类，再点菜品卡片挑选。",
+      points: [
+        "点“选口味”可以设置辣度/甜度、口味偏好和帮厨分工。",
+        "底部点餐篮汇总全家选的菜，确认后去付款下单。",
+        "下单后订单会同步给同一家庭码下的大厨和其他家人。"
+      ]
+    },
+    {
+      icon: "🧺",
+      title: "生活超市",
+      intro: "这里管理家里要采购的蔬菜、肉蛋奶、零食、宠物用品和日用品。",
+      points: [
+        "点“＋”加入共享买菜清单，数量可以随时增减。",
+        "底部展开清单，买好后打勾，再统一结账入账。",
+        "顶部搜索可以直接找商品，也能把点餐食材一键导入清单。"
+      ]
+    },
+    {
+      icon: "⏱️",
+      title: "制作进度",
+      intro: "大厨接单后，这里会从“已下单”走到“大厨开火”，最后“出锅开饭”。",
+      points: [
+        "新订单、制作完成或评价回复时，对应页面会出现小红点。",
+        "查看进度后提醒会自动标记为已读，不会一直重复出现。",
+        "全部出锅后，家人可以点赞光盘、打星和写评价。"
+      ]
+    },
+    {
+      icon: "📅",
+      title: "生活数据",
+      intro: "预算、消费记录、日历黄历、星座卡、生活币和版本更新都在这里。",
+      points: [
+        "点日历里的日期可以查看农历、节假日、当日宜忌和星座小卡。",
+        "星座幸运菜和宜忌每天自动轮换，同一天查看结果保持固定。",
+        "发现新版本时先查看版本说明，再点“确认更新”。"
+      ]
+    },
+    {
+      icon: "🧑‍🍳",
+      title: "生活馆管理",
+      intro: "切换到“大厨端”后会出现管理入口，用来维护菜单和店铺资料。",
+      points: [
+        "菜品管理：新增、改价、改口味、售罄和更换菜品图片。",
+        "分类管理：修改菜品与超市的大分类、小分类名称。",
+        "成员与访客：修改名字、头像，也能添加新的临时朋友。"
+      ]
+    }
+  ];
+  let guideCurrentPage = 0;
+
+  function renderNewbieGuidePage() {
+    const page = NEWBIE_GUIDE_PAGES[guideCurrentPage];
+    const content = document.getElementById("guideCardContent");
+    const dots = document.getElementById("guideStepDots");
+    const prevBtn = document.getElementById("guidePrevBtn");
+    const nextBtn = document.getElementById("guideNextBtn");
+    if (!content || !page) return;
+    content.innerHTML = `
+      <div class="guide-hero">
+        <div class="guide-hero-icon">${page.icon}</div>
+        <div>
+          <div style="font-size:14px;font-weight:800;color:var(--text-main);">${page.title}</div>
+          <div style="font-size:10.5px;color:var(--text-sub);line-height:1.5;margin-top:3px;">${page.intro}</div>
+        </div>
+      </div>
+      <div class="guide-points">
+        ${page.points.map((point, idx) => `<div class="guide-point"><span>${idx + 1}</span><div>${point}</div></div>`).join("")}
+      </div>
+    `;
+    if (dots) {
+      dots.innerHTML = NEWBIE_GUIDE_PAGES.map((_, idx) =>
+        `<span class="guide-step-dot ${idx === guideCurrentPage ? "active" : ""}"></span>`
+      ).join("");
+    }
+    if (prevBtn) prevBtn.disabled = guideCurrentPage === 0;
+    if (nextBtn) nextBtn.textContent = guideCurrentPage === NEWBIE_GUIDE_PAGES.length - 1 ? "我知道了" : "下一页";
+  }
+
+  function openNewbieGuide(index = 0) {
+    guideCurrentPage = Math.max(0, Math.min(NEWBIE_GUIDE_PAGES.length - 1, Number(index) || 0));
+    renderNewbieGuidePage();
+    document.getElementById("newbieGuideModal").classList.add("show");
+  }
+
+  function closeNewbieGuide() {
+    closeModal("newbieGuideModal");
+    try { localStorage.setItem(STORAGE_KEY + "_guide_seen", "1"); } catch (e) {}
+  }
+
+  function changeGuidePage(direction) {
+    const next = guideCurrentPage + direction;
+    if (next < 0) return;
+    if (next >= NEWBIE_GUIDE_PAGES.length) {
+      closeNewbieGuide();
+      return;
+    }
+    guideCurrentPage = next;
+    renderNewbieGuidePage();
+  }
+
+  function maybeOpenNewbieGuideForFirstUse() {
+    try {
+      if (localStorage.getItem(STORAGE_KEY + "_guide_seen") === "1") return;
+    } catch (e) {}
+    let attempts = 0;
+    const timer = setInterval(() => {
+      attempts += 1;
+      const introHidden = document.getElementById("introGate")?.hidden;
+      const hasOpenModal = !!document.querySelector(".modal-mask.show");
+      if (introHidden && !hasOpenModal) {
+        clearInterval(timer);
+        openNewbieGuide(0);
+      } else if (attempts >= 120) {
+        clearInterval(timer);
+      }
+    }, 500);
   }
 
   // =========================================================================
@@ -10778,6 +11579,7 @@
     saveState();
   }
 
+  loadCustomMusicLibrary();
   initApp();
 </script>
 </body>
