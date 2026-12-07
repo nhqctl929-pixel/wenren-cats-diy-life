@@ -1823,6 +1823,92 @@
       flex-shrink: 0;
       box-shadow: 0 0 0 2px rgba(229, 57, 53, 0.22);
     }
+    .app-update-banner {
+      display: none;
+      margin: 8px 12px 0;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(217,119,54,0.3);
+      background: linear-gradient(90deg, rgba(255,241,230,0.95), rgba(255,250,242,0.9));
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+      z-index: 12;
+    }
+    .app-update-banner.show { display: flex; }
+    .gameplay-strip {
+      margin: 7px 12px 0;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      border: 1px solid rgba(232,190,126,0.55);
+      border-radius: 12px;
+      background: linear-gradient(105deg, rgba(255,248,230,0.92), rgba(255,255,255,0.66));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      cursor: pointer;
+    }
+    .gameplay-strip-icon {
+      width: 31px;
+      height: 31px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,0.8);
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .gameplay-points-pill {
+      padding: 4px 8px;
+      border-radius: 99px;
+      background: rgba(217,119,54,0.1);
+      color: #9A4D1C;
+      font-size: 10.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .game-task-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border-soft);
+    }
+    .game-task-row:last-child { border-bottom: 0; }
+    .game-task-done {
+      background: #E8F5E9;
+      color: #2E7D32;
+      border-radius: 99px;
+      padding: 3px 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .game-toast {
+      position: fixed;
+      left: 50%;
+      top: max(76px, calc(env(safe-area-inset-top) + 60px));
+      z-index: 420;
+      transform: translate(-50%, -12px);
+      opacity: 0;
+      pointer-events: none;
+      padding: 8px 14px;
+      border-radius: 99px;
+      background: rgba(45,38,32,0.9);
+      color: #FFF;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 8px 26px rgba(36,27,20,0.24);
+      transition: opacity .22s ease, transform .22s ease;
+    }
+    .game-toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
 
     /* 整页星空与流星夜幕层（点击已打烊后缓慢浮现） */
     .night-sky-overlay {
@@ -2632,6 +2718,15 @@
     </div>
   </div>
 
+  <!-- 新版本提醒：由云端运行配置触发 -->
+  <div class="app-update-banner" id="appUpdateBanner">
+    <div style="min-width:0;flex:1;">
+      <div style="font-size:12px;font-weight:800;color:#9A4D1C;">✨ 文人与猫有新玩法上线啦</div>
+      <div id="appUpdateMessage" style="font-size:11px;color:#7A5A43;margin-top:2px;">点击更新后即可使用新版，家庭数据不会丢失。</div>
+    </div>
+    <button type="button" class="cart-submit" style="padding:6px 10px;font-size:11px;" onclick="applyAppUpdate()">立即更新</button>
+  </div>
+
   <!-- 缓慢暗光 + 星空流星打烊氛围条（每次打烊随机一句晚安提示词） -->
   <div class="closed-ambient-banner" id="closedAmbientBanner">
     <div style="flex:1;min-width:0;padding-right:8px;">
@@ -2689,6 +2784,16 @@
         </span>
       </div>
       <span style="font-size:11px;color:var(--primary);font-weight:700;white-space:nowrap;flex-shrink:0;">留言板 ›</span>
+    </div>
+
+    <!-- 云端玩法入口 -->
+    <div class="gameplay-strip" id="gameplayStrip" onclick="openDailyGameplayModal()">
+      <span class="gameplay-strip-icon" id="gameplayStripIcon">🎯</span>
+      <div style="min-width:0;flex:1;">
+        <div id="gameplayStripTitle" style="font-size:12px;font-weight:800;color:#7B4A20;">今日暖心任务</div>
+        <div id="gameplayStripSub" style="font-size:10.5px;color:var(--text-sub);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">签到、点餐、留言都能攒生活币</div>
+      </div>
+      <span class="gameplay-points-pill" id="gameplayPointsPill">0 生活币</span>
     </div>
 
     <div class="featured-strip">
@@ -2930,6 +3035,8 @@
 
 </div>
 
+<div class="game-toast" id="gameToast"></div>
+
 <!-- 底部悬浮购物车条（放在 app-shell 外，避免毛玻璃父级影响 fixed 定位） -->
 <div class="cart-bar" id="floatingCartBar" style="display:none;" onclick="openCartDrawer()">
   <div>
@@ -3132,6 +3239,40 @@
         <button class="cart-submit" style="flex:1.5;padding:9px;" onclick="addWheelResultToCart()">一键加入点餐篮</button>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- 云端玩法：每日签到、任务与生活币 -->
+<div class="modal-mask center-modal" id="dailyGameplayModal" onclick="closeModal('dailyGameplayModal')">
+  <div class="welcome-card" onclick="event.stopPropagation()" style="max-height:82vh;overflow-y:auto;text-align:left;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div>
+        <h3 style="font-size:17px;">🎯 文人与猫 · 今日小任务</h3>
+        <div style="font-size:10.5px;color:var(--text-sub);margin-top:2px;" id="gameplayConfigStatus">正在读取云端玩法...</div>
+      </div>
+      <span onclick="closeModal('dailyGameplayModal')" style="cursor:pointer;font-size:18px;color:var(--text-sub);">✕</span>
+    </div>
+
+    <div style="padding:13px;border-radius:15px;background:linear-gradient(135deg,rgba(255,239,218,0.95),rgba(255,252,246,0.82));border:1px solid rgba(217,119,54,0.2);">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div id="gameplayActivityIcon" style="width:44px;height:44px;border-radius:14px;background:#FFF;display:flex;align-items:center;justify-content:center;font-size:25px;">🧣</div>
+        <div style="min-width:0;flex:1;">
+          <div id="gameplayActivityTitle" style="font-size:14px;font-weight:800;color:#7B4A20;">冬日暖心任务</div>
+          <div id="gameplayActivitySub" style="font-size:11px;color:var(--text-sub);line-height:1.45;margin-top:2px;">每天做一点小事，把普通日子攒成小幸福。</div>
+        </div>
+        <div style="text-align:right;">
+          <div id="gameplayModalPoints" style="font-size:24px;font-weight:900;color:var(--primary);line-height:1;">0</div>
+          <div style="font-size:10px;color:var(--text-sub);">生活币</div>
+        </div>
+      </div>
+      <button type="button" class="cart-submit" id="dailyCheckinBtn" style="width:100%;padding:8px;margin-top:11px;" onclick="claimDailyCheckin()">今日签到</button>
+    </div>
+
+    <div style="font-size:12.5px;font-weight:800;color:var(--text-main);margin:13px 0 2px;">今日任务</div>
+    <div id="dailyTaskList"></div>
+
+    <div style="font-size:12.5px;font-weight:800;color:var(--text-main);margin:13px 0 5px;">家庭生活币</div>
+    <div id="gameplayFamilyRanking" style="background:rgba(255,255,255,0.58);border:1px solid var(--border-soft);border-radius:12px;padding:5px 10px;"></div>
   </div>
 </div>
 
@@ -4140,19 +4281,54 @@
   const STORAGE_KEY = resolveScopedStorageKey();
   const SUPABASE_URL = "https://extbwwdqwhcaeyazrkvd.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_BOtKzJWi3mAZMq3mvnR4WA_SEKe-6hq";
+  const APP_BUILD_VERSION = "2026.12.07.1";
+  const RUNTIME_CONFIG_ROOM_ID = "wenren_runtime_config_20261207";
+  const DEFAULT_RUNTIME_CONFIG = {
+    appVersion: APP_BUILD_VERSION,
+    configVersion: 1,
+    features: {
+      dailyGameplay: true,
+      remoteWheelPresets: true,
+      updateNotice: true
+    },
+    activity: {
+      icon: "🧣",
+      title: "冬日暖心任务",
+      subtitle: "每天做一点小事，把普通日子攒成小幸福。"
+    },
+    dailyTasks: [
+      { id: "checkin", icon: "📍", title: "每日签到", desc: "打开生活馆报个到", points: 5 },
+      { id: "order", icon: "🍲", title: "今天点一次餐", desc: "完成一次家庭点餐", points: 20 },
+      { id: "message", icon: "💬", title: "给家人留句话", desc: "发留言或回复一次", points: 5 },
+      { id: "review", icon: "⭐", title: "认真夸夸大厨", desc: "提交一次餐后评价", points: 10 },
+      { id: "like", icon: "❤️", title: "光盘点个赞", desc: "给出锅菜品点一次赞", points: 5 },
+      { id: "wheel", icon: "🎡", title: "试试今日转盘", desc: "使用一次吃啥转盘", points: 8 }
+    ],
+    wheelPresets: [
+      { label: "1菜1汤", dish: 1, soup: 1 },
+      { label: "2菜1汤", dish: 2, soup: 1 },
+      { label: "3菜1汤", dish: 3, soup: 1 },
+      { label: "4菜1汤", dish: 4, soup: 1 },
+      { label: "2菜0汤", dish: 2, soup: 0 }
+    ]
+  };
   const CLOUD_SHARED_KEYS = [
     "kitchenName", "kitchenAvatarDataUrl", "familyCode", "cloudRoomId",
     "isOpen", "fridgeNotice", "startBudget", "seasoningFeeRate",
     "members", "expenseCategories", "menuCategories", "marketCategories",
     "menuSubcatMap", "marketSubcatMap", "dishes", "marketItems",
     "dishLikes", "dishSales", "orders", "messages", "outsideExpenses",
-    "chefHasNewOrder", "chefNewReviewInfo"
+    "chefHasNewOrder", "chefNewReviewInfo", "gameProfiles"
   ];
   let cloudClient = null;
   let cloudChannel = null;
   let cloudSaveTimer = null;
   let cloudReady = false;
   let cloudApplyingRemote = false;
+  let runtimeConfig = JSON.parse(JSON.stringify(DEFAULT_RUNTIME_CONFIG));
+  let runtimeConfigChannel = null;
+  let runtimeConfigTimer = null;
+  let runtimeConfigStatus = "等待连接云端玩法";
 
   function getSupabaseClient() {
     if (!cloudClient && window.supabase && typeof window.supabase.createClient === "function") {
@@ -4168,6 +4344,110 @@
     if (!el) return;
     el.textContent = text;
     el.style.color = tone === "error" ? "#B33A2F" : (tone === "pending" ? "#9A7358" : "#2E7D32");
+  }
+
+  function normalizeRuntimeConfig(raw) {
+    const source = raw && typeof raw === "object" ? raw : {};
+    const features = source.features && typeof source.features === "object" ? source.features : {};
+    const activity = source.activity && typeof source.activity === "object" ? source.activity : {};
+    const tasks = Array.isArray(source.dailyTasks) && source.dailyTasks.length > 0
+      ? source.dailyTasks
+      : DEFAULT_RUNTIME_CONFIG.dailyTasks;
+    const presets = Array.isArray(source.wheelPresets) && source.wheelPresets.length > 0
+      ? source.wheelPresets
+      : DEFAULT_RUNTIME_CONFIG.wheelPresets;
+    return {
+      ...DEFAULT_RUNTIME_CONFIG,
+      ...source,
+      appVersion: String(source.appVersion || DEFAULT_RUNTIME_CONFIG.appVersion),
+      features: { ...DEFAULT_RUNTIME_CONFIG.features, ...features },
+      activity: { ...DEFAULT_RUNTIME_CONFIG.activity, ...activity },
+      dailyTasks: tasks.map((task, idx) => ({
+        id: String(task.id || `task_${idx}`),
+        icon: String(task.icon || "✨"),
+        title: String(task.title || "今日小任务"),
+        desc: String(task.desc || ""),
+        points: Math.max(0, Number(task.points) || 0)
+      })),
+      wheelPresets: presets.map((preset, idx) => ({
+        label: String(preset.label || `组合${idx + 1}`),
+        dish: Math.max(0, Math.min(6, Number(preset.dish) || 0)),
+        soup: Math.max(0, Math.min(3, Number(preset.soup) || 0))
+      }))
+    };
+  }
+
+  function renderRuntimeUpdateBanner() {
+    const banner = document.getElementById("appUpdateBanner");
+    if (!banner) return;
+    const hasUpdate = runtimeConfig.features.updateNotice !== false &&
+      runtimeConfig.appVersion &&
+      runtimeConfig.appVersion !== APP_BUILD_VERSION;
+    banner.classList.toggle("show", hasUpdate);
+    const messageEl = document.getElementById("appUpdateMessage");
+    if (messageEl && hasUpdate) {
+      messageEl.textContent = runtimeConfig.updateMessage ||
+        "点击更新后即可使用新版，订单、留言和家庭数据都会保留。";
+    }
+  }
+
+  function applyRuntimeConfig(rawConfig, statusText = "云端玩法已连接") {
+    runtimeConfig = normalizeRuntimeConfig(rawConfig);
+    runtimeConfigStatus = statusText;
+    renderRuntimeUpdateBanner();
+    renderWheelPresets();
+    renderDailyGameplay();
+  }
+
+  async function loadRuntimeConfig() {
+    const client = getSupabaseClient();
+    if (!client) {
+      runtimeConfigStatus = "云端不可用，正在使用内置玩法";
+      renderDailyGameplay();
+      return;
+    }
+    try {
+      const { data, error } = await client
+        .from("kitchen_rooms")
+        .select("payload, updated_at")
+        .eq("room_id", RUNTIME_CONFIG_ROOM_ID)
+        .maybeSingle();
+      if (error) throw error;
+      if (data?.payload) {
+        applyRuntimeConfig(data.payload, "云端玩法已实时连接");
+      } else {
+        applyRuntimeConfig(DEFAULT_RUNTIME_CONFIG, "使用默认玩法配置");
+      }
+    } catch (error) {
+      runtimeConfigStatus = "云端玩法配置暂不可用，已启用内置玩法";
+      renderDailyGameplay();
+      console.warn("Runtime config load error:", error.message || error);
+    }
+  }
+
+  function startRuntimeConfigSync() {
+    loadRuntimeConfig();
+    if (runtimeConfigTimer) clearInterval(runtimeConfigTimer);
+    runtimeConfigTimer = setInterval(loadRuntimeConfig, 60000);
+    const client = getSupabaseClient();
+    if (!client || runtimeConfigChannel) return;
+    runtimeConfigChannel = client
+      .channel("wenren_runtime_config")
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "kitchen_rooms",
+        filter: `room_id=eq.${RUNTIME_CONFIG_ROOM_ID}`
+      }, payload => {
+        if (payload.new?.payload) applyRuntimeConfig(payload.new.payload, "云端玩法刚刚更新");
+      })
+      .subscribe();
+  }
+
+  function applyAppUpdate() {
+    const url = new URL(window.location.href);
+    url.searchParams.set("v", runtimeConfig.appVersion || String(Date.now()));
+    window.location.replace(url.toString());
   }
 
   function getCloudSharedSnapshot() {
@@ -4492,6 +4772,7 @@
     outsideExpenses: [], // { id, date, title, expenseCat, rawAmount, discount, amount, by }
     chefHasNewOrder: false,
     chefNewReviewInfo: null, // { by, stars, comment, orderId }
+    gameProfiles: {},
     messages: [
       { id: "msg_welcome", by: "大厨", time: "今天", text: "欢迎回家！今天想吃点什么尽管点，或者用转盘碰碰运气~", replies: [] }
     ]
@@ -4553,6 +4834,7 @@
     }
     if (!Array.isArray(appState.messages)) appState.messages = [];
     if (!Array.isArray(appState.outsideExpenses)) appState.outsideExpenses = [];
+    if (!appState.gameProfiles || typeof appState.gameProfiles !== "object") appState.gameProfiles = {};
     if (!Array.isArray(appState.expenseCategories) || appState.expenseCategories.length === 0) {
       appState.expenseCategories = [...DEFAULT_EXPENSE_CATEGORIES];
     }
@@ -4680,6 +4962,7 @@
     initSelectOptions();
     renderAll();
     initializeCloudSync();
+    startRuntimeConfigSync();
     syncIntroViewportHeight();
     startIntroAmbientMusic();
 
@@ -4910,6 +5193,7 @@
     const msgs = appState.messages || [];
     if (msgBadge) msgBadge.textContent = msgs.length;
     renderLatestMessageStrip(msgs);
+    renderDailyGameplay();
 
     renderChefAdmin();
     renderChefAdminCategories();
@@ -5417,6 +5701,7 @@
       comment,
       orderId: order.id
     };
+    completeDailyTask("review");
     saveState();
     showHealingPopup();
   }
@@ -5604,6 +5889,7 @@
     } else {
       order.likedItems.push(dishName);
       appState.dishLikes[dishName] = (appState.dishLikes[dishName] || 0) + 1;
+      completeDailyTask("like");
     }
     saveState();
   }
@@ -6434,6 +6720,7 @@
       mkm: appState.marketSubcatMap || {},
       dl: appState.dishLikes || {},
       ds: appState.dishSales || {},
+      gp: appState.gameProfiles || {},
       od: (appState.orders || []).slice(0, 15),
       gl: (appState.groceryList || []).slice(0, 30),
       ms: (appState.messages || []).slice(0, 20)
@@ -6465,6 +6752,9 @@
           Object.entries(data.ds).forEach(([k, v]) => {
             appState.dishSales[k] = Math.max(appState.dishSales[k] || 0, v);
           });
+        }
+        if (data.gp && typeof data.gp === "object") {
+          appState.gameProfiles = { ...(appState.gameProfiles || {}), ...data.gp };
         }
 
         // 按订单 id 合并订单与最新制作进度/评价
@@ -7575,6 +7865,173 @@
   }
 
   // =========================================================================
+  // 11.5 云端玩法：每日签到、任务、生活币与远程配置
+  // =========================================================================
+  let gameToastTimer = null;
+
+  function ensureGameProfile(role = currentRole) {
+    if (!appState.gameProfiles || typeof appState.gameProfiles !== "object") appState.gameProfiles = {};
+    if (!appState.gameProfiles[role] || typeof appState.gameProfiles[role] !== "object") {
+      appState.gameProfiles[role] = {
+        points: 0,
+        totalEarned: 0,
+        checkinDates: [],
+        completions: {},
+        lastUpdated: ""
+      };
+    }
+    const profile = appState.gameProfiles[role];
+    if (!Array.isArray(profile.checkinDates)) profile.checkinDates = [];
+    if (!profile.completions || typeof profile.completions !== "object") profile.completions = {};
+    profile.points = Math.max(0, Number(profile.points) || 0);
+    profile.totalEarned = Math.max(0, Number(profile.totalEarned) || 0);
+    return profile;
+  }
+
+  function getTodayTaskRecord(profile = ensureGameProfile()) {
+    const today = getTodayStr();
+    if (!profile.completions[today] || typeof profile.completions[today] !== "object") {
+      profile.completions[today] = {};
+    }
+    return profile.completions[today];
+  }
+
+  function isDailyTaskCompleted(task, profile = ensureGameProfile()) {
+    if (!task) return false;
+    if (task.id === "checkin") return profile.checkinDates.includes(getTodayStr());
+    return !!getTodayTaskRecord(profile)[task.id];
+  }
+
+  function completeDailyTask(taskId, role = currentRole) {
+    if (!runtimeConfig.features.dailyGameplay || taskId === "checkin") return false;
+    const task = runtimeConfig.dailyTasks.find(item => item.id === taskId);
+    if (!task) return false;
+    const profile = ensureGameProfile(role);
+    const todayTasks = getTodayTaskRecord(profile);
+    if (todayTasks[task.id]) return false;
+    todayTasks[task.id] = {
+      completedAt: new Date().toISOString(),
+      points: task.points
+    };
+    profile.points += task.points;
+    profile.totalEarned += task.points;
+    profile.lastUpdated = new Date().toISOString();
+    if (role === currentRole) showGameToast(`完成「${task.title}」 +${task.points} 生活币`);
+    renderDailyGameplay();
+    return true;
+  }
+
+  function claimDailyCheckin() {
+    if (!runtimeConfig.features.dailyGameplay) return;
+    const profile = ensureGameProfile();
+    const today = getTodayStr();
+    if (profile.checkinDates.includes(today)) {
+      showGameToast("今天已经签到啦，明天再来～");
+      return;
+    }
+    const task = runtimeConfig.dailyTasks.find(item => item.id === "checkin");
+    const points = task ? task.points : 5;
+    profile.checkinDates.push(today);
+    profile.checkinDates = profile.checkinDates.slice(-120);
+    profile.points += points;
+    profile.totalEarned += points;
+    profile.lastUpdated = new Date().toISOString();
+    showGameToast(`签到成功 +${points} 生活币`);
+    saveState();
+  }
+
+  function showGameToast(text) {
+    const toast = document.getElementById("gameToast");
+    if (!toast) return;
+    toast.textContent = text;
+    toast.classList.add("show");
+    if (gameToastTimer) clearTimeout(gameToastTimer);
+    gameToastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+  }
+
+  function renderDailyGameplay() {
+    const strip = document.getElementById("gameplayStrip");
+    if (!strip) return;
+    const enabled = runtimeConfig.features.dailyGameplay !== false;
+    strip.style.display = enabled ? "flex" : "none";
+    if (!enabled) return;
+    const profile = ensureGameProfile();
+    const titleEl = document.getElementById("gameplayStripTitle");
+    const subEl = document.getElementById("gameplayStripSub");
+    const pointsEl = document.getElementById("gameplayPointsPill");
+    const iconEl = document.getElementById("gameplayStripIcon");
+    if (titleEl) titleEl.textContent = runtimeConfig.activity.title;
+    if (subEl) subEl.textContent = `${runtimeConfig.dailyTasks.length} 个今日任务 · ${runtimeConfigStatus}`;
+    if (pointsEl) pointsEl.textContent = `${profile.points} 生活币`;
+    if (iconEl) iconEl.textContent = runtimeConfig.activity.icon;
+
+    const activityIcon = document.getElementById("gameplayActivityIcon");
+    const activityTitle = document.getElementById("gameplayActivityTitle");
+    const activitySub = document.getElementById("gameplayActivitySub");
+    const modalPoints = document.getElementById("gameplayModalPoints");
+    const statusEl = document.getElementById("gameplayConfigStatus");
+    if (activityIcon) activityIcon.textContent = runtimeConfig.activity.icon;
+    if (activityTitle) activityTitle.textContent = runtimeConfig.activity.title;
+    if (activitySub) activitySub.textContent = runtimeConfig.activity.subtitle;
+    if (modalPoints) modalPoints.textContent = profile.points;
+    if (statusEl) statusEl.textContent = `${runtimeConfigStatus} · 配置版本 ${runtimeConfig.configVersion}`;
+
+    const checkinBtn = document.getElementById("dailyCheckinBtn");
+    if (checkinBtn) {
+      const checked = profile.checkinDates.includes(getTodayStr());
+      checkinBtn.disabled = checked;
+      checkinBtn.textContent = checked ? "今日已签到 ✓" : "今日签到领取生活币";
+      checkinBtn.style.opacity = checked ? "0.62" : "1";
+    }
+
+    const taskList = document.getElementById("dailyTaskList");
+    if (taskList) {
+      taskList.innerHTML = runtimeConfig.dailyTasks.map(task => {
+        const done = isDailyTaskCompleted(task, profile);
+        return `
+          <div class="game-task-row">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+              <span style="font-size:17px;flex-shrink:0;">${escapeHTML(task.icon)}</span>
+              <div style="min-width:0;">
+                <div style="font-size:12px;font-weight:700;color:var(--text-main);">${escapeHTML(task.title)}</div>
+                <div style="font-size:10.5px;color:var(--text-sub);margin-top:1px;">${escapeHTML(task.desc)} · +${task.points} 生活币</div>
+              </div>
+            </div>
+            <span class="${done ? "game-task-done" : ""}" style="${done ? "" : "font-size:10.5px;color:#B37A45;font-weight:700;"}">${done ? "已完成" : "待完成"}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    const rankingBox = document.getElementById("gameplayFamilyRanking");
+    if (rankingBox) {
+      const ranking = (appState.members || []).map(member => {
+        const p = ensureGameProfile(member.name);
+        return { name: member.name, isChef: !!member.isChef, points: p.points };
+      }).sort((a, b) => b.points - a.points);
+      rankingBox.innerHTML = ranking.map((item, idx) => `
+        <div class="game-task-row">
+          <div style="display:flex;align-items:center;gap:7px;">
+            <span style="width:20px;text-align:center;font-weight:800;color:${idx === 0 ? "#C98A19" : "var(--text-sub)"};">${idx + 1}</span>
+            ${renderMemberAvatar(item.name, 20)}
+            <span style="font-size:12px;font-weight:700;">${escapeHTML(item.name)}${item.isChef ? " · 大厨" : ""}</span>
+          </div>
+          <strong style="font-size:12px;color:var(--primary);">${item.points} 币</strong>
+        </div>
+      `).join("");
+    }
+  }
+
+  function openDailyGameplayModal() {
+    if (!runtimeConfig.features.dailyGameplay) {
+      showGameToast("今日玩法暂未开放");
+      return;
+    }
+    renderDailyGameplay();
+    document.getElementById("dailyGameplayModal").classList.add("show");
+  }
+
+  // =========================================================================
   // 12. “今天吃什么”美食大转盘（几菜几汤组合 + 一键入篮）
   // =========================================================================
   let wheelDishTarget = 1;
@@ -7582,7 +8039,28 @@
   let wheelRotationDeg = 0;
   let lastWheelCombo = [];
 
+  function renderWheelPresets() {
+    const box = document.getElementById("wheelPresetChips");
+    if (!box) return;
+    const presets = runtimeConfig.wheelPresets || DEFAULT_RUNTIME_CONFIG.wheelPresets;
+    box.innerHTML = presets.map((preset, idx) => `
+      <button type="button" class="wheel-preset-pill ${idx === 0 ? "selected" : ""}" onclick="setWheelCombo(${preset.dish}, ${preset.soup}, this)">${escapeHTML(preset.label)}</button>
+    `).join("");
+    const exact = presets.find(item => item.dish === wheelDishTarget && item.soup === wheelSoupTarget);
+    if (!exact && presets[0]) {
+      wheelDishTarget = presets[0].dish;
+      wheelSoupTarget = presets[0].soup;
+    }
+    const activeIdx = presets.findIndex(item => item.dish === wheelDishTarget && item.soup === wheelSoupTarget);
+    box.querySelectorAll(".wheel-preset-pill").forEach((chip, idx) => {
+      chip.classList.toggle("selected", idx === activeIdx);
+    });
+  }
+
   function openWheelModal() {
+    renderWheelPresets();
+    document.getElementById("wheelDishCountLabel").textContent = wheelDishTarget;
+    document.getElementById("wheelSoupCountLabel").textContent = wheelSoupTarget;
     document.getElementById("wheelModal").classList.add("show");
   }
 
@@ -7707,6 +8185,7 @@
       }
     });
     closeModal("wheelModal");
+    completeDailyTask("wheel");
     saveState();
     alert(`✅ 已将转盘抽中的 ${lastWheelCombo.length} 道菜品全部加入共享点餐篮！`);
   }
@@ -8206,6 +8685,7 @@
       replies: []
     });
     markInteractionSeen("message_interaction", getInteractionTimestamp(appState.messages[0].id));
+    completeDailyTask("message");
     input.value = "";
     saveState();
     renderFamilyMessages();
@@ -8230,6 +8710,7 @@
       text
     });
     markInteractionSeen("message_interaction", getInteractionTimestamp(msg.replies[msg.replies.length - 1].id));
+    completeDailyTask("message");
     input.value = "";
     saveState();
     renderFamilyMessages();
@@ -8708,6 +9189,7 @@
         cartCouponDiscount = 0;
         selectedDateStr = todayStr;
         closeModal("drawerModal");
+        completeDailyTask("order");
         saveState();
       },
       onAfterClose: () => {
