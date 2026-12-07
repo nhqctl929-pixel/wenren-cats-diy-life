@@ -4804,7 +4804,7 @@
   const STORAGE_KEY = resolveScopedStorageKey();
   const SUPABASE_URL = "https://extbwwdqwhcaeyazrkvd.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_BOtKzJWi3mAZMq3mvnR4WA_SEKe-6hq";
-  const APP_BUILD_VERSION = "2026.12.07.4";
+  const APP_BUILD_VERSION = "2026.12.07.5";
   const RUNTIME_CONFIG_ROOM_ID = "wenren_runtime_config_20261207";
   const DEFAULT_RUNTIME_CONFIG = {
     appVersion: APP_BUILD_VERSION,
@@ -8237,6 +8237,7 @@
     });
     if (changed) {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+      scheduleCloudSave(80);
     }
   }
 
@@ -8375,6 +8376,7 @@
     if (tab === "orders" && isCurrentChef()) {
       appState.chefHasNewOrder = false;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+      scheduleCloudSave(80);
     } else if (tab === "orders") {
       markFamilyOrderUpdatesSeen();
     }
@@ -8390,6 +8392,7 @@
     if (isCurrentChef() && currentTab === "orders") {
       appState.chefHasNewOrder = false;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+      scheduleCloudSave(80);
     } else if (!isCurrentChef() && currentTab === "orders") {
       markFamilyOrderUpdatesSeen();
     }
