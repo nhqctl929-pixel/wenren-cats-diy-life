@@ -2341,8 +2341,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      position: sticky;
-      top: 8px;
+      position: relative;
+      top: auto;
       z-index: 32;
       backdrop-filter: blur(18px) saturate(1.12);
       -webkit-backdrop-filter: blur(18px) saturate(1.12);
@@ -3472,7 +3472,10 @@
     <div class="card-panel">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
         <strong style="font-size:14px;">📊 消费大类统计分布</strong>
-        <button class="cal-nav-btn" style="font-size:11px;padding:3px 8px;color:var(--primary);" onclick="openManageExpenseCatsModal()">+ 管理记账大类</button>
+        <div style="display:flex;gap:5px;">
+          <button class="cal-nav-btn" style="font-size:10.5px;padding:4px 7px;color:var(--primary);" onclick="openBillExportModal()">导出账单</button>
+          <button class="cal-nav-btn" style="font-size:10.5px;padding:4px 7px;color:var(--primary);" onclick="openManageExpenseCatsModal()">管理大类</button>
+        </div>
       </div>
       <div id="expenseCategoryStatsBox"></div>
     </div>
@@ -3730,6 +3733,56 @@
   </div>
 </div>
 
+<!-- 日期区间账单导出 -->
+<div class="modal-mask center-modal" id="billExportModal" onclick="closeModal('billExportModal')">
+  <div class="welcome-card" style="max-width:390px;" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+      <div>
+        <div style="font-size:10.5px;font-weight:800;color:var(--primary);letter-spacing:.08em;">WENREN & CATS BILL</div>
+        <h3 style="font-size:17.5px;color:var(--text-main);margin-top:3px;">导出区间总账单</h3>
+      </div>
+      <span onclick="closeModal('billExportModal')" style="cursor:pointer;font-size:18px;color:var(--text-sub);">✕</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+      <label style="font-size:11px;color:var(--text-sub);">开始日期
+        <input type="date" id="billStartDate" class="input-box" style="margin-top:4px;padding:8px;" onchange="renderBillExportPreview()" />
+      </label>
+      <label style="font-size:11px;color:var(--text-sub);">结束日期
+        <input type="date" id="billEndDate" class="input-box" style="margin-top:4px;padding:8px;" onchange="renderBillExportPreview()" />
+      </label>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:11.5px;color:var(--text-main);">
+      <label style="display:flex;align-items:center;gap:4px;"><input type="checkbox" id="billIncludeOrders" checked onchange="renderBillExportPreview()" /> 家庭点餐</label>
+      <label style="display:flex;align-items:center;gap:4px;"><input type="checkbox" id="billIncludeGrocery" checked onchange="renderBillExportPreview()" /> 生活超市</label>
+      <label style="display:flex;align-items:center;gap:4px;"><input type="checkbox" id="billIncludeOutside" checked onchange="renderBillExportPreview()" /> 外出消费</label>
+    </div>
+    <div id="billExportPreview" style="margin-top:11px;padding:10px;border-radius:12px;background:rgba(250,247,242,0.82);border:1px solid var(--border-soft);font-size:11.5px;line-height:1.55;color:var(--text-main);"></div>
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <button type="button" class="cal-nav-btn" style="flex:1;padding:9px;" onclick="exportRangeBillImage()">保存微信长图</button>
+      <button type="button" class="cart-submit" style="flex:1.15;padding:9px 12px;" onclick="exportRangeBillPdf()">导出 PDF</button>
+    </div>
+    <div style="font-size:10px;color:#9A8171;text-align:center;margin-top:7px;">只统计选定期限内已经入账的家庭消费记录</div>
+  </div>
+</div>
+
+<!-- 单笔消费报销凭证 -->
+<div class="modal-mask center-modal" id="reimbursementVoucherModal" onclick="closeModal('reimbursementVoucherModal')">
+  <div class="welcome-card" style="max-width:390px;" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-size:10.5px;font-weight:800;color:var(--primary);letter-spacing:.08em;">REIMBURSEMENT VOUCHER</div>
+        <h3 style="font-size:17.5px;margin-top:3px;">单笔报销凭证</h3>
+      </div>
+      <span onclick="closeModal('reimbursementVoucherModal')" style="cursor:pointer;font-size:18px;color:var(--text-sub);">✕</span>
+    </div>
+    <div class="receipt-img-wrap" id="voucherImagePreviewBox" style="margin-top:10px;">
+      <div style="padding:20px;font-size:12px;color:var(--text-sub);">正在生成报销凭证...</div>
+    </div>
+    <button type="button" class="cart-submit" style="width:100%;padding:10px;margin-top:10px;" onclick="downloadOrShareReimbursementVoucher()">保存报销图片</button>
+    <div style="font-size:10px;color:#9A8171;text-align:center;margin-top:7px;">内部消费凭证，非税务发票；保存后转发，或直接长按上方图片发送给朋友</div>
+  </div>
+</div>
+
 <!-- 背景音乐播放列表与本地音乐上传 -->
 <div class="modal-mask center-modal" id="musicLibraryModal" onclick="closeModal('musicLibraryModal')">
   <div class="welcome-card" style="max-width:390px;" onclick="event.stopPropagation()">
@@ -3984,6 +4037,10 @@
       <span style="font-size:10px;color:var(--text-sub);">兑换后由大厨确认安排</span>
     </div>
     <div id="gameRewardList"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 4px;">
+      <div id="gameRedemptionHeading" style="font-size:12px;font-weight:800;color:var(--text-main);">我的兑换记录</div>
+      <span id="gameRedemptionSummary" style="font-size:10px;color:var(--text-sub);"></span>
+    </div>
     <div id="gameRedemptionStatusList" style="margin-top:5px;"></div>
 
     <div style="font-size:12.5px;font-weight:800;color:var(--text-main);margin:13px 0 5px;">家庭生活币</div>
@@ -5101,8 +5158,8 @@
   const STORAGE_KEY = resolveScopedStorageKey();
   const SUPABASE_URL = "https://extbwwdqwhcaeyazrkvd.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_BOtKzJWi3mAZMq3mvnR4WA_SEKe-6hq";
-  const APP_VERSION_NAME = "文人与猫1.0";
-  const APP_BUILD_VERSION = "1.0.0";
+  const APP_VERSION_NAME = "文人与猫1.0.1";
+  const APP_BUILD_VERSION = "1.0.1";
   const RUNTIME_CONFIG_ROOM_ID = "wenren_runtime_config_20261207";
   const DEFAULT_RUNTIME_CONFIG = {
     appVersion: APP_BUILD_VERSION,
@@ -6904,7 +6961,8 @@
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
             <span style="font-size:13.5px;font-weight:700;">本单总计：<span style="color:var(--primary);">¥${order.total.toFixed(1)}</span></span>
-            <div style="display:flex;align-items:center;gap:6px;">
+            <div style="display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;">
+              <button class="cal-nav-btn" style="padding:4px 8px;font-size:11px;font-weight:600;color:#347642;border-color:rgba(78,154,93,0.38);" onclick="openReimbursementVoucher('${order.id}')">报销凭证</button>
               <button class="cal-nav-btn" style="padding:4px 9px;font-size:11.5px;font-weight:600;color:var(--primary);border-color:var(--primary);" onclick="openExportMenuModal('${order.id}')">🧾 导出菜单</button>
               <div>${chefControlHtml}</div>
             </div>
@@ -7459,6 +7517,25 @@
       .map(item => item.value);
   }
 
+  function cleanHoroscopeDishName(name) {
+    return String(name || "")
+      .replace(/[（(]\s*(?:约)?\d+(?:\.\d+)?\s*(?:g|kg|ml|l|克|千克|毫升|升|份|个|盒|袋|瓶|罐|包|片|只|枚)(?:[^）)]*)[）)]/gi, "")
+      .replace(/[（(]\s*(?:小份|中份|大份|单人份|双人份|家庭份)(?:[^）)]*)[）)]/g, "")
+      .replace(/\s*(?:约)?\d+(?:\.\d+)?\s*(?:g|kg|ml|l|克|千克|毫升|升|份|个|盒|袋|瓶|罐|包|片|只|枚)\s*$/gi, "")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+  }
+
+  function isLuckyDishCandidate(dish) {
+    if (!dish || dish.soldOut) return false;
+    if (dish.cat === "火锅配菜") return false;
+    const rawName = String(dish.name || "");
+    if (/[（(]\s*(?:约)?\d+(?:\.\d+)?\s*(?:g|kg|ml|l|克|千克|毫升|升|份|个|盒|袋|瓶|罐|包|片|只|枚)/i.test(rawName)) {
+      return false;
+    }
+    return !!cleanHoroscopeDishName(rawName);
+  }
+
   function getDailyHoroscope(sign, dateKey) {
     if (!sign) return null;
     const base = `${sign.key}_${dateKey}`;
@@ -7468,13 +7545,12 @@
     const preferred = Array.isArray(sign.dishes) && sign.dishes.length > 0
       ? sign.dishes
       : [sign.dish].filter(Boolean);
-    const availableDishes = (appState.dishes || []).filter(d => !d.soldOut).map(d => d.name);
-    const categoryPool = availableDishes.length > 0
-      ? appState.dishes
-          .filter(d => !d.soldOut && (HOROSCOPE_ELEMENT_CATEGORIES[sign.element] || []).includes(d.cat))
-          .map(d => d.name)
-      : [];
-    const firstLuckyDish = pickDailyValues(preferred, base, 53, 1)[0] || sign.dish;
+    const availableDishObjects = (appState.dishes || []).filter(isLuckyDishCandidate);
+    const availableDishes = availableDishObjects.map(d => cleanHoroscopeDishName(d.name));
+    const categoryPool = availableDishObjects
+      .filter(d => (HOROSCOPE_ELEMENT_CATEGORIES[sign.element] || []).includes(d.cat))
+      .map(d => cleanHoroscopeDishName(d.name));
+    const firstLuckyDish = pickDailyValues(preferred.map(cleanHoroscopeDishName), base, 53, 1)[0] || cleanHoroscopeDishName(sign.dish);
     const rotatingDishes = pickDailyValues(
       [...categoryPool, ...availableDishes, ...preferred],
       base,
@@ -9996,6 +10072,12 @@
     gameToastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
   }
 
+  function formatRedemptionDateTime(value) {
+    const date = new Date(value || Date.now());
+    if (Number.isNaN(date.getTime())) return String(value || "");
+    return `${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")} ${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+  }
+
   function renderDailyGameplay() {
     const strip = document.getElementById("gameplayStrip");
     if (!strip) return;
@@ -10009,10 +10091,17 @@
       return;
     }
     const pendingRedemptions = (appState.gameRedemptions || []).filter(item => item.status === "pending");
+    const unseenRedemptionUpdates = !isCurrentChef()
+      ? (appState.gameRedemptions || []).filter(item =>
+          item.member === currentRole &&
+          ["confirmed", "completed"].includes(item.status) &&
+          !(item.seenBy || []).includes(currentRole)
+        )
+      : [];
     const redemptionDot = document.getElementById("gameplayNavRedDot");
     const redemptionBanner = document.getElementById("chefRedemptionBanner");
     const hasChefRedemptionAlert = isCurrentChef() && pendingRedemptions.length > 0;
-    if (redemptionDot) redemptionDot.style.display = hasChefRedemptionAlert ? "block" : "none";
+    if (redemptionDot) redemptionDot.style.display = (hasChefRedemptionAlert || unseenRedemptionUpdates.length > 0) ? "block" : "none";
     if (redemptionBanner) {
       redemptionBanner.style.display = hasChefRedemptionAlert ? "flex" : "none";
       if (hasChefRedemptionAlert) {
@@ -10026,8 +10115,12 @@
     const subEl = document.getElementById("gameplayStripSub");
     const pointsEl = document.getElementById("gameplayPointsPill");
     const iconEl = document.getElementById("gameplayStripIcon");
-    if (titleEl) titleEl.textContent = runtimeConfig.activity.title;
-    if (subEl) subEl.textContent = `${runtimeConfig.dailyTasks.length} 个今日任务 · ${runtimeConfigStatus}`;
+    if (titleEl) titleEl.textContent = unseenRedemptionUpdates.length > 0 ? "心愿券有新进展" : runtimeConfig.activity.title;
+    if (subEl) {
+      subEl.textContent = unseenRedemptionUpdates.length > 0
+        ? `「${unseenRedemptionUpdates[0].title}」${unseenRedemptionUpdates[0].status === "completed" ? "已兑现" : "已确认安排"} · 点击查看记录`
+        : `${runtimeConfig.dailyTasks.length} 个今日任务 · ${runtimeConfigStatus}`;
+    }
     if (pointsEl) pointsEl.textContent = `${profile.points} 生活币`;
     if (iconEl) iconEl.textContent = runtimeConfig.activity.icon;
 
@@ -10111,15 +10204,35 @@
     if (statusList) {
       const recent = (appState.gameRedemptions || [])
         .filter(item => item.member === currentRole || isCurrentChef())
-        .slice(0, 6);
-      statusList.innerHTML = recent.length === 0 ? "" : recent.map(item => `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 7px;margin-top:4px;background:rgba(255,255,255,0.58);border-radius:8px;font-size:10.5px;">
-          <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${renderMemberAvatar(item.member, 17)} <strong>${escapeHTML(item.member)}</strong> · ${escapeHTML(item.title)}</span>
-          ${item.status === "pending" && isCurrentChef()
-            ? `<button type="button" class="mini-edit-btn" style="flex-shrink:0;" onclick="confirmGameRedemption('${item.id}')">确认安排</button>`
-            : `<span style="flex-shrink:0;color:${item.status === "pending" ? "#B37A45" : "#2E7D32"};font-weight:700;">${item.status === "pending" ? "待大厨确认" : "已安排"}</span>`}
-        </div>
-      `).join("");
+        .slice(0, 12);
+      const heading = document.getElementById("gameRedemptionHeading");
+      const summary = document.getElementById("gameRedemptionSummary");
+      if (heading) heading.textContent = isCurrentChef() ? "兑换与安排记录" : "我的兑换记录";
+      if (summary) summary.textContent = recent.length ? `共 ${recent.length} 条 · 永久保留` : "永久保留";
+      const statusMeta = {
+        pending: { label: "待大厨确认", color: "#B37A45", bg: "rgba(255,239,218,0.72)" },
+        confirmed: { label: "已确认，安排中", color: "#356A9A", bg: "rgba(229,241,252,0.78)" },
+        completed: { label: "已兑现", color: "#2E7D32", bg: "rgba(232,245,233,0.78)" }
+      };
+      statusList.innerHTML = recent.length === 0
+        ? `<div style="text-align:center;color:var(--text-sub);font-size:11px;padding:12px 0;">还没有兑换记录，攒够生活币后可以来换一份小礼物。</div>`
+        : recent.map(item => {
+            const meta = statusMeta[item.status] || statusMeta.pending;
+            const createdAt = formatRedemptionDateTime(item.createdAt);
+            return `
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:7px;padding:7px 8px;margin-top:5px;background:${meta.bg};border:1px solid rgba(255,255,255,0.72);border-radius:9px;font-size:10.5px;">
+                <div style="min-width:0;flex:1;">
+                  <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${renderMemberAvatar(item.member, 17)} <strong>${escapeHTML(item.member)}</strong> · ${escapeHTML(item.title)}</div>
+                  <div style="font-size:9.5px;color:var(--text-sub);margin-top:2px;">${createdAt}${item.confirmedAt ? ` · 已安排` : ""}${item.completedAt ? ` · 已兑现` : ""}</div>
+                </div>
+                ${item.status === "pending" && isCurrentChef()
+                  ? `<button type="button" class="mini-edit-btn" style="flex-shrink:0;" onclick="confirmGameRedemption('${item.id}')">确认安排</button>`
+                  : (item.status === "confirmed" && isCurrentChef()
+                    ? `<button type="button" class="mini-edit-btn" style="flex-shrink:0;color:#2E7D32;border-color:#A5D6A7;background:#F1F9F2;" onclick="fulfillGameRedemption('${item.id}')">标记兑现</button>`
+                    : `<span style="flex-shrink:0;color:${meta.color};font-weight:800;">${meta.label}</span>`)}
+              </div>
+            `;
+          }).join("");
     }
   }
 
@@ -10128,6 +10241,7 @@
       showGameToast("今日玩法暂未开放");
       return;
     }
+    if (!isCurrentChef()) markGameRedemptionUpdatesSeen();
     renderDailyGameplay();
     document.getElementById("dailyGameplayModal").classList.add("show");
   }
@@ -10166,8 +10280,38 @@
     redemption.status = "confirmed";
     redemption.confirmedBy = currentRole;
     redemption.confirmedAt = new Date().toISOString();
+    redemption.seenBy = [];
     showGameToast(`已确认安排「${redemption.title}」`);
     saveState();
+  }
+
+  function fulfillGameRedemption(redemptionId) {
+    if (!isCurrentChef()) return;
+    const redemption = (appState.gameRedemptions || []).find(item => item.id === redemptionId);
+    if (!redemption || redemption.status !== "confirmed") return;
+    redemption.status = "completed";
+    redemption.completedBy = currentRole;
+    redemption.completedAt = new Date().toISOString();
+    redemption.seenBy = [];
+    showGameToast(`已标记兑现「${redemption.title}」`);
+    saveState();
+  }
+
+  function markGameRedemptionUpdatesSeen() {
+    if (isCurrentChef()) return;
+    let changed = false;
+    (appState.gameRedemptions || []).forEach(item => {
+      if (item.member !== currentRole || !["confirmed", "completed"].includes(item.status)) return;
+      if (!Array.isArray(item.seenBy)) item.seenBy = [];
+      if (!item.seenBy.includes(currentRole)) {
+        item.seenBy.push(currentRole);
+        changed = true;
+      }
+    });
+    if (changed) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+      scheduleCloudSave(80);
+    }
   }
 
   // =========================================================================
@@ -11008,6 +11152,476 @@
     const pkt = buildFamilySyncPacket();
     const msg = `欢迎【${memberName}】来【${appState.kitchenName}】点餐！\n专属点餐链接：${inviteUrl}\n（若微信直接打开本地文件，可复制下方同步口令进厨房点菜与评价）：\n${pkt}`;
     copyTextToClipboard(msg, `✅ 已复制【${memberName}】的专属点餐邀请链接与同步口令，快发给TA吧！`);
+  }
+
+  // =========================================================================
+  // 15. 日期区间账单 PDF / 长图与单笔报销凭证
+  // =========================================================================
+  let currentReimbursementOrderId = null;
+  let currentReimbursementDataUrl = "";
+
+  function openBillExportModal() {
+    const now = new Date();
+    const monthStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
+    document.getElementById("billStartDate").value = monthStart;
+    document.getElementById("billEndDate").value = getTodayStr();
+    document.getElementById("billIncludeOrders").checked = true;
+    document.getElementById("billIncludeGrocery").checked = true;
+    document.getElementById("billIncludeOutside").checked = true;
+    renderBillExportPreview();
+    document.getElementById("billExportModal").classList.add("show");
+  }
+
+  function getBillExportEntries() {
+    const start = document.getElementById("billStartDate").value;
+    const end = document.getElementById("billEndDate").value;
+    if (!start || !end || start > end) return [];
+    const sourceMap = {
+      order: document.getElementById("billIncludeOrders").checked,
+      grocery: document.getElementById("billIncludeGrocery").checked,
+      outside: document.getElementById("billIncludeOutside").checked
+    };
+    return getAllExpenseEntries()
+      .filter(item => item.date >= start && item.date <= end && sourceMap[item.sourceType])
+      .sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.id).localeCompare(String(b.id)));
+  }
+
+  function renderBillExportPreview() {
+    const box = document.getElementById("billExportPreview");
+    if (!box) return;
+    const start = document.getElementById("billStartDate").value;
+    const end = document.getElementById("billEndDate").value;
+    if (!start || !end || start > end) {
+      box.innerHTML = `<span style="color:#B33A2F;">请选择正确的开始和结束日期</span>`;
+      return;
+    }
+    const entries = getBillExportEntries();
+    const total = entries.reduce((sum, item) => sum + item.amount, 0);
+    const categoryMap = {};
+    entries.forEach(item => {
+      categoryMap[item.expenseCat] = (categoryMap[item.expenseCat] || 0) + item.amount;
+    });
+    const categoryText = Object.entries(categoryMap)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 4)
+      .map(([name, amount]) => `${escapeHTML(name)} ¥${amount.toFixed(1)}`)
+      .join(" · ");
+    box.innerHTML = `
+      <div><strong>${start} 至 ${end}</strong> · 共 ${entries.length} 笔</div>
+      <div style="font-size:20px;font-weight:900;color:var(--primary);margin:4px 0;">合计 ¥${total.toFixed(1)}</div>
+      <div style="color:var(--text-sub);">${categoryText || "当前范围内暂无入账记录"}</div>
+    `;
+  }
+
+  function fitCanvasText(ctx, text, maxWidth) {
+    const raw = String(text || "");
+    if (ctx.measureText(raw).width <= maxWidth) return raw;
+    let result = raw;
+    while (result.length > 1 && ctx.measureText(`${result}…`).width > maxWidth) {
+      result = result.slice(0, -1);
+    }
+    return `${result}…`;
+  }
+
+  function createBillPageCanvas() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1240;
+    canvas.height = 1754;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(2, 2);
+    return { canvas, ctx };
+  }
+
+  function drawBillPageHeader(ctx, pageIndex, start, end) {
+    ctx.fillStyle = "#FFFDF9";
+    ctx.fillRect(0, 0, 620, 877);
+    ctx.fillStyle = "#3A2E25";
+    ctx.fillRect(0, 0, 620, 94);
+    ctx.fillStyle = "#FFF8EE";
+    ctx.textAlign = "left";
+    ctx.font = "bold 22px -apple-system, PingFang SC, sans-serif";
+    ctx.fillText(appState.kitchenName || "文人与猫DIY生活馆", 44, 39);
+    ctx.font = "11.5px -apple-system, PingFang SC, sans-serif";
+    ctx.fillStyle = "#EAD8C6";
+    ctx.fillText(`家庭总账单 · ${start} 至 ${end}`, 44, 62);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#D98A4A";
+    ctx.fillText(pageIndex === 0 ? "消费汇总与明细" : "账单明细续页", 576, 47);
+    ctx.fillStyle = "#8B7769";
+    ctx.font = "10px -apple-system, PingFang SC, sans-serif";
+    ctx.fillText(`家庭码 ${appState.familyCode || "未设"}`, 576, 66);
+  }
+
+  function drawBillSummary(ctx, entries, start, end) {
+    const total = entries.reduce((sum, item) => sum + item.amount, 0);
+    const cards = [
+      { label: "账单合计", value: `¥${total.toFixed(1)}` },
+      { label: "入账笔数", value: `${entries.length} 笔` },
+      { label: "统计区间", value: `${start.slice(5)} - ${end.slice(5)}` }
+    ];
+    cards.forEach((card, idx) => {
+      const x = 44 + idx * 178;
+      ctx.fillStyle = idx === 0 ? "#FFF0DD" : "#F7F1E9";
+      ctx.strokeStyle = idx === 0 ? "#EABF90" : "#E7DDD2";
+      ctx.lineWidth = 1;
+      if (ctx.roundRect) {
+        ctx.beginPath();
+        ctx.roundRect(x, 116, 166, 68, 12);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.fillRect(x, 116, 166, 68);
+        ctx.strokeRect(x, 116, 166, 68);
+      }
+      ctx.fillStyle = "#8B7769";
+      ctx.font = "10.5px -apple-system, PingFang SC, sans-serif";
+      ctx.fillText(card.label, x + 13, 139);
+      ctx.fillStyle = idx === 0 ? "#B85B28" : "#3A2E25";
+      ctx.font = `bold ${idx === 2 ? 14 : 19}px -apple-system, PingFang SC, sans-serif`;
+      ctx.fillText(card.value, x + 13, 166);
+    });
+    const categoryMap = {};
+    entries.forEach(item => {
+      categoryMap[item.expenseCat] = (categoryMap[item.expenseCat] || 0) + item.amount;
+    });
+    const categories = Object.entries(categoryMap).sort((a, b) => b[1] - a[1]);
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#3A2E25";
+    ctx.font = "bold 12px -apple-system, PingFang SC, sans-serif";
+    ctx.fillText("分类汇总", 44, 214);
+    ctx.font = "11px -apple-system, PingFang SC, sans-serif";
+    categories.slice(0, 6).forEach(([name, amount], idx) => {
+      const col = idx % 2;
+      const row = Math.floor(idx / 2);
+      ctx.fillStyle = "#756555";
+      ctx.fillText(`${name}  ¥${amount.toFixed(1)}`, 44 + col * 266, 238 + row * 22);
+    });
+    if (categories.length === 0) {
+      ctx.fillStyle = "#9A8171";
+      ctx.fillText("当前日期范围暂无可统计的入账记录", 44, 240);
+    }
+    return 300;
+  }
+
+  function drawBillEntry(ctx, entry, y) {
+    ctx.fillStyle = "rgba(247,241,233,0.72)";
+    if (ctx.roundRect) {
+      ctx.beginPath();
+      ctx.roundRect(44, y, 532, 47, 8);
+      ctx.fill();
+    } else {
+      ctx.fillRect(44, y, 532, 47);
+    }
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#8B7769";
+    ctx.font = "9.5px -apple-system, PingFang SC, sans-serif";
+    ctx.fillText(`${entry.date} · ${entry.type} · ${entry.expenseCat}`, 56, y + 15);
+    ctx.fillStyle = "#3A2E25";
+    ctx.font = "bold 11.5px -apple-system, PingFang SC, sans-serif";
+    ctx.fillText(fitCanvasText(ctx, entry.title, 405), 56, y + 34);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#B85B28";
+    ctx.font = "bold 13px -apple-system, PingFang SC, sans-serif";
+    ctx.fillText(`¥${Number(entry.amount || 0).toFixed(1)}`, 562, y + 31);
+  }
+
+  function buildBillPageCanvases(entries, start, end) {
+    const pages = [];
+    let pageIndex = 0;
+    let current = createBillPageCanvas();
+    let y = drawBillPageHeader(current.ctx, pageIndex, start, end) || 105;
+    y = drawBillSummary(current.ctx, entries, start, end);
+    current.ctx.fillStyle = "#3A2E25";
+    current.ctx.font = "bold 12px -apple-system, PingFang SC, sans-serif";
+    current.ctx.fillText("账单明细", 44, y);
+    y += 14;
+
+    entries.forEach(entry => {
+      if (y + 55 > 824) {
+        current.ctx.fillStyle = "#9A8171";
+        current.ctx.font = "9px -apple-system, PingFang SC, sans-serif";
+        current.ctx.textAlign = "center";
+        current.ctx.fillText("文人与猫DIY生活馆 · 页面仅作家庭账目记录", 310, 850);
+        pages.push(current.canvas);
+        pageIndex += 1;
+        current = createBillPageCanvas();
+        drawBillPageHeader(current.ctx, pageIndex, start, end);
+        y = 120;
+      }
+      drawBillEntry(current.ctx, entry, y);
+      y += 54;
+    });
+    if (entries.length === 0) {
+      current.ctx.fillStyle = "#9A8171";
+      current.ctx.font = "12px -apple-system, PingFang SC, sans-serif";
+      current.ctx.fillText("暂无入账记录", 44, y + 24);
+    }
+    current.ctx.fillStyle = "#9A8171";
+    current.ctx.font = "9px -apple-system, PingFang SC, sans-serif";
+    current.ctx.textAlign = "center";
+    current.ctx.fillText("文人与猫DIY生活馆 · 页面仅作家庭账目记录", 310, 850);
+    pages.push(current.canvas);
+    pages.forEach((canvas, idx) => {
+      const ctx = canvas.getContext("2d");
+      ctx.save();
+      ctx.scale(2, 2);
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#A18B78";
+      ctx.font = "9px -apple-system, PingFang SC, sans-serif";
+      ctx.fillText(`第 ${idx + 1} / ${pages.length} 页`, 576, 850);
+      ctx.restore();
+    });
+    return pages;
+  }
+
+  function dataUrlToBytes(dataUrl) {
+    const base64 = dataUrl.split(",")[1] || "";
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  }
+
+  function concatByteArrays(parts) {
+    const total = parts.reduce((sum, part) => sum + part.length, 0);
+    const result = new Uint8Array(total);
+    let offset = 0;
+    parts.forEach(part => {
+      result.set(part, offset);
+      offset += part.length;
+    });
+    return result;
+  }
+
+  function buildPdfFromJpegPages(jpegPages) {
+    const encoder = new TextEncoder();
+    const objects = [];
+    const pageCount = jpegPages.length;
+    objects[0] = new Uint8Array(0);
+    objects[1] = encoder.encode("<< /Type /Catalog /Pages 2 0 R >>");
+    const kids = [];
+    for (let i = 0; i < pageCount; i++) kids.push(`${3 + i * 3} 0 R`);
+    objects[2] = encoder.encode(`<< /Type /Pages /Count ${pageCount} /Kids [${kids.join(" ")}] >>`);
+    jpegPages.forEach((page, idx) => {
+      const pageObj = 3 + idx * 3;
+      const contentObj = pageObj + 1;
+      const imageObj = pageObj + 2;
+      const content = `q\n595 0 0 842 0 0 cm\n/Im0 Do\nQ`;
+      const contentBytes = encoder.encode(content);
+      objects[pageObj] = encoder.encode(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 ${imageObj} 0 R >> >> /Contents ${contentObj} 0 R >>`);
+      objects[contentObj] = encoder.encode(`<< /Length ${contentBytes.length} >>\nstream\n${content}\nendstream`);
+      const imageHeader = encoder.encode(`<< /Type /XObject /Subtype /Image /Width ${page.width} /Height ${page.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${page.bytes.length} >>\nstream\n`);
+      const imageFooter = encoder.encode("\nendstream");
+      objects[imageObj] = concatByteArrays([imageHeader, page.bytes, imageFooter]);
+    });
+    const chunks = [];
+    const offsets = [];
+    let length = 0;
+    const write = data => {
+      const bytes = typeof data === "string" ? encoder.encode(data) : data;
+      chunks.push(bytes);
+      length += bytes.length;
+    };
+    write("%PDF-1.4\n");
+    for (let i = 1; i < objects.length; i++) {
+      offsets[i] = length;
+      write(`${i} 0 obj\n`);
+      write(objects[i]);
+      write("\nendobj\n");
+    }
+    const xrefOffset = length;
+    write(`xref\n0 ${objects.length}\n0000000000 65535 f \n`);
+    for (let i = 1; i < objects.length; i++) {
+      write(`${String(offsets[i]).padStart(10, "0")} 00000 n \n`);
+    }
+    write(`trailer\n<< /Size ${objects.length} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+    return new Blob(chunks, { type: "application/pdf" });
+  }
+
+  function downloadBlobFile(blob, fileName) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  function getBillExportName(extension) {
+    const start = document.getElementById("billStartDate").value || "开始日期";
+    const end = document.getElementById("billEndDate").value || "结束日期";
+    return `${appState.kitchenName || "文人与猫DIY生活馆"}_${start}_${end}_家庭账单.${extension}`;
+  }
+
+  function exportRangeBillPdf() {
+    const entries = getBillExportEntries();
+    const start = document.getElementById("billStartDate").value;
+    const end = document.getElementById("billEndDate").value;
+    if (!start || !end || start > end) {
+      alert("请选择正确的账单开始和结束日期~");
+      return;
+    }
+    const pages = buildBillPageCanvases(entries, start, end).map(canvas => ({
+      width: canvas.width,
+      height: canvas.height,
+      bytes: dataUrlToBytes(canvas.toDataURL("image/jpeg", 0.9))
+    }));
+    const pdfBlob = buildPdfFromJpegPages(pages);
+    downloadBlobFile(pdfBlob, getBillExportName("pdf"));
+    showGameToast("PDF账单已生成");
+  }
+
+  function exportRangeBillImage() {
+    const entries = getBillExportEntries();
+    const start = document.getElementById("billStartDate").value;
+    const end = document.getElementById("billEndDate").value;
+    if (!start || !end || start > end) {
+      alert("请选择正确的账单开始和结束日期~");
+      return;
+    }
+    const pages = buildBillPageCanvases(entries, start, end);
+    const outputWidth = 680;
+    const pageHeight = Math.round(outputWidth * 877 / 620);
+    const gap = 12;
+    const output = document.createElement("canvas");
+    output.width = outputWidth;
+    output.height = pages.length * pageHeight + Math.max(0, pages.length - 1) * gap;
+    const ctx = output.getContext("2d");
+    ctx.fillStyle = "#E9E1D7";
+    ctx.fillRect(0, 0, output.width, output.height);
+    pages.forEach((page, idx) => {
+      ctx.drawImage(page, 0, idx * (pageHeight + gap), outputWidth, pageHeight);
+    });
+    output.toBlob(blob => {
+      if (!blob) {
+        alert("账单长图生成失败，请改用PDF导出");
+        return;
+      }
+      downloadBlobFile(blob, getBillExportName("png"));
+      showGameToast("微信账单长图已生成");
+    }, "image/png");
+  }
+
+  function openReimbursementVoucher(orderId) {
+    const order = appState.orders.find(item => item.id === orderId);
+    if (!order) return;
+    currentReimbursementOrderId = orderId;
+    generateReimbursementVoucher(order);
+    document.getElementById("reimbursementVoucherModal").classList.add("show");
+  }
+
+  function generateReimbursementVoucher(order) {
+    const scale = 2;
+    const width = 380;
+    const itemsHeight = Math.max(1, order.items.length) * 38;
+    const height = 360 + itemsHeight;
+    const canvas = document.createElement("canvas");
+    canvas.width = width * scale;
+    canvas.height = height * scale;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(scale, scale);
+    ctx.fillStyle = "#FFFDF9";
+    ctx.fillRect(0, 0, width, height);
+    ctx.strokeStyle = "#D8B896";
+    ctx.lineWidth = 1.5;
+    if (ctx.roundRect) {
+      ctx.beginPath();
+      ctx.roundRect(12, 12, width - 24, height - 24, 16);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#3A2E25";
+    ctx.fillRect(12, 12, width - 24, 76);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#FFF8EE";
+    ctx.font = "bold 18px -apple-system, PingFang SC, sans-serif";
+    ctx.fillText("消费报销凭证", width / 2, 46);
+    ctx.font = "10.5px -apple-system, PingFang SC, sans-serif";
+    ctx.fillStyle = "#EAD8C6";
+    ctx.fillText(appState.kitchenName || "文人与猫DIY生活馆", width / 2, 67);
+
+    const voucherNo = `BZ-${String(order.date || "").replace(/-/g, "")}-${String(order.id).slice(-4).toUpperCase()}`;
+    let y = 110;
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#8B7769";
+    ctx.font = "10.5px -apple-system, PingFang SC, sans-serif";
+    ctx.fillText(`凭证编号：${voucherNo}`, 28, y);
+    ctx.fillText(`消费日期：${order.date || ""} ${order.createdAt || ""}`, 28, y + 19);
+    ctx.fillText(`消费人：${order.by || currentRole}　类别：${order.expenseCat || "餐饮美食"}`, 28, y + 38);
+    y += 59;
+    ctx.strokeStyle = "#E5D8C8";
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(26, y);
+    ctx.lineTo(width - 26, y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    y += 22;
+    ctx.fillStyle = "#3A2E25";
+    ctx.font = "bold 11.5px -apple-system, PingFang SC, sans-serif";
+    order.items.forEach((item, idx) => {
+      ctx.textAlign = "left";
+      ctx.fillText(fitCanvasText(ctx, `${idx + 1}. ${item.name} ×${item.qty}`, 230), 28, y);
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#B85B28";
+      ctx.fillText(`¥${(Number(item.price || 0) * Number(item.qty || 1)).toFixed(1)}`, width - 28, y);
+      ctx.fillStyle = "#6F6258";
+      y += 20;
+      ctx.font = "9.5px -apple-system, PingFang SC, sans-serif";
+      ctx.textAlign = "left";
+      const flavorMode = getFlavorModeForCartItem(item);
+      ctx.fillText(`口味：${item.taste || "默认"}｜${flavorMode === "sweet" ? "甜度" : "辣度"}：${getFlavorLabel(item.spiceLevel, flavorMode)}`, 42, y);
+      y += 18;
+      ctx.font = "bold 11.5px -apple-system, PingFang SC, sans-serif";
+      ctx.fillStyle = "#3A2E25";
+    });
+    ctx.strokeStyle = "#E5D8C8";
+    ctx.beginPath();
+    ctx.moveTo(26, y);
+    ctx.lineTo(width - 26, y);
+    ctx.stroke();
+    y += 26;
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#3A2E25";
+    ctx.font = "bold 13px -apple-system, PingFang SC, sans-serif";
+    ctx.fillText("报销金额", 28, y);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#B85B28";
+    ctx.font = "bold 24px -apple-system, PingFang SC, sans-serif";
+    ctx.fillText(`¥${Number(order.total || 0).toFixed(1)}`, width - 28, y + 2);
+    y += 28;
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#7A6E65";
+    ctx.font = "9.5px -apple-system, PingFang SC, sans-serif";
+    ctx.fillText(`食材 ¥${Number(order.foodCost ?? order.total ?? 0).toFixed(1)}　调料加工费 ¥${Number(order.feeCost || 0).toFixed(1)}`, 28, y);
+    y += 20;
+    ctx.fillText("报销用途：________________________________", 28, y);
+    y += 22;
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#A18B78";
+    ctx.font = "9px -apple-system, PingFang SC, sans-serif";
+    ctx.fillText("内部消费凭证 · 非税务发票 · 仅供家庭或朋友报销使用", width / 2, height - 22);
+
+    currentReimbursementDataUrl = canvas.toDataURL("image/png");
+    document.getElementById("voucherImagePreviewBox").innerHTML =
+      `<img src="${currentReimbursementDataUrl}" alt="文人与猫DIY生活馆消费报销凭证" />`;
+  }
+
+  async function downloadOrShareReimbursementVoucher() {
+    if (!currentReimbursementDataUrl) return;
+    const order = appState.orders.find(item => item.id === currentReimbursementOrderId);
+    const fileName = `${appState.kitchenName}_报销凭证_${order?.date || getTodayStr()}.png`;
+    try {
+      const blob = await fetch(currentReimbursementDataUrl).then(resp => resp.blob());
+      downloadBlobFile(blob, fileName);
+      showGameToast("报销凭证已保存，可直接转发");
+    } catch (error) {
+      const link = document.createElement("a");
+      link.href = currentReimbursementDataUrl;
+      link.download = fileName;
+      link.click();
+    }
   }
 
   // =========================================================================
