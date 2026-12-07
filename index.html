@@ -5208,8 +5208,8 @@
   const STORAGE_KEY = resolveScopedStorageKey();
   const SUPABASE_URL = "https://extbwwdqwhcaeyazrkvd.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_BOtKzJWi3mAZMq3mvnR4WA_SEKe-6hq";
-  const APP_VERSION_NAME = "文人与猫1.0.5";
-  const APP_BUILD_VERSION = "1.0.5";
+  const APP_VERSION_NAME = "文人与猫1.0.6";
+  const APP_BUILD_VERSION = "1.0.6";
   const RUNTIME_CONFIG_ROOM_ID = "wenren_runtime_config_20261207";
   const DEFAULT_RUNTIME_CONFIG = {
     appVersion: APP_BUILD_VERSION,
@@ -11285,135 +11285,178 @@
     return { canvas, ctx };
   }
 
-  function drawBillPageHeader(ctx, pageIndex, start, end) {
+  function getBillDocumentMeta(start, end) {
+    const dateCode = `${String(start).replace(/[^0-9]/g, "")}-${String(end).replace(/[^0-9]/g, "")}`;
+    const now = new Date();
+    return {
+      billNo: `WRB-${dateCode}`,
+      exportTime: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`
+    };
+  }
+
+  function drawBillPageHeader(ctx, pageIndex, start, end, meta = getBillDocumentMeta(start, end)) {
     ctx.fillStyle = "#FFFDF9";
     ctx.fillRect(0, 0, 620, 877);
-    ctx.fillStyle = "#3A2E25";
-    ctx.fillRect(0, 0, 620, 94);
-    ctx.fillStyle = "#FFF8EE";
+    ctx.fillStyle = "#403229";
+    ctx.fillRect(0, 0, 620, 84);
+    ctx.fillStyle = "#FFFFFF";
     ctx.textAlign = "left";
-    ctx.font = "bold 22px -apple-system, PingFang SC, sans-serif";
-    ctx.fillText(appState.kitchenName || "文人与猫DIY生活馆", 44, 39);
-    ctx.font = "11.5px -apple-system, PingFang SC, sans-serif";
-    ctx.fillStyle = "#EAD8C6";
-    ctx.fillText(`家庭总账单 · ${start} 至 ${end}`, 44, 62);
+    ctx.font = "bold 20px -apple-system, PingFang SC, sans-serif";
+    ctx.fillText(fitCanvasText(ctx, appState.kitchenName || "文人与猫DIY生活馆", 300), 44, 34);
+    ctx.font = "10.5px -apple-system, PingFang SC, sans-serif";
+    ctx.fillStyle = "#E9D9CA";
+    ctx.fillText(`家庭总账单 · ${start} 至 ${end}`, 44, 55);
+    ctx.fillText(`导出时间 ${meta.exportTime}`, 44, 71);
     ctx.textAlign = "right";
-    ctx.fillStyle = "#D98A4A";
-    ctx.fillText(pageIndex === 0 ? "消费汇总与明细" : "账单明细续页", 576, 47);
-    ctx.fillStyle = "#8B7769";
-    ctx.font = "10px -apple-system, PingFang SC, sans-serif";
-    ctx.fillText(`家庭码 ${appState.familyCode || "未设"}`, 576, 66);
+    ctx.fillStyle = "#F0B67F";
+    ctx.font = "bold 10px -apple-system, PingFang SC, sans-serif";
+    ctx.fillText(pageIndex === 0 ? "正式家庭账目" : "账单明细续页", 576, 31);
+    ctx.fillStyle = "#E9D9CA";
+    ctx.font = "9.5px -apple-system, PingFang SC, sans-serif";
+    ctx.fillText(`账单编号 ${meta.billNo}`, 576, 50);
+    ctx.fillText(`家庭码 ${appState.familyCode || "未设"}`, 576, 67);
   }
 
   function drawBillSummary(ctx, entries, start, end) {
     const total = entries.reduce((sum, item) => sum + item.amount, 0);
-    const cards = [
-      { label: "账单合计", value: `¥${total.toFixed(1)}` },
-      { label: "入账笔数", value: `${entries.length} 笔` },
-      { label: "统计区间", value: `${start.slice(5)} - ${end.slice(5)}` }
-    ];
-    cards.forEach((card, idx) => {
-      const x = 44 + idx * 178;
-      ctx.fillStyle = idx === 0 ? "#FFF0DD" : "#F7F1E9";
-      ctx.strokeStyle = idx === 0 ? "#EABF90" : "#E7DDD2";
-      ctx.lineWidth = 1;
-      if (ctx.roundRect) {
-        ctx.beginPath();
-        ctx.roundRect(x, 116, 166, 68, 12);
-        ctx.fill();
-        ctx.stroke();
-      } else {
-        ctx.fillRect(x, 116, 166, 68);
-        ctx.strokeRect(x, 116, 166, 68);
-      }
-      ctx.fillStyle = "#8B7769";
-      ctx.font = "10.5px -apple-system, PingFang SC, sans-serif";
-      ctx.fillText(card.label, x + 13, 139);
-      ctx.fillStyle = idx === 0 ? "#B85B28" : "#3A2E25";
-      ctx.font = `bold ${idx === 2 ? 14 : 19}px -apple-system, PingFang SC, sans-serif`;
-      ctx.fillText(card.value, x + 13, 166);
-    });
     const categoryMap = {};
     entries.forEach(item => {
       categoryMap[item.expenseCat] = (categoryMap[item.expenseCat] || 0) + item.amount;
     });
     const categories = Object.entries(categoryMap).sort((a, b) => b[1] - a[1]);
-    ctx.textAlign = "left";
-    ctx.fillStyle = "#3A2E25";
-    ctx.font = "bold 12px -apple-system, PingFang SC, sans-serif";
-    ctx.fillText("分类汇总", 44, 214);
-    ctx.font = "11px -apple-system, PingFang SC, sans-serif";
-    categories.slice(0, 6).forEach(([name, amount], idx) => {
-      const col = idx % 2;
-      const row = Math.floor(idx / 2);
-      ctx.fillStyle = "#756555";
-      ctx.fillText(`${name}  ¥${amount.toFixed(1)}`, 44 + col * 266, 238 + row * 22);
+    ctx.fillStyle = "#F8F2EA";
+    ctx.fillRect(44, 100, 532, 58);
+    [104, 282, 454].forEach(x => {
+      ctx.fillStyle = "#E5D8C8";
+      ctx.fillRect(x, 112, 1, 34);
     });
-    if (categories.length === 0) {
-      ctx.fillStyle = "#9A8171";
-      ctx.fillText("当前日期范围暂无可统计的入账记录", 44, 240);
-    }
-    return 300;
-  }
-
-  function drawBillEntry(ctx, entry, y) {
-    ctx.fillStyle = "rgba(247,241,233,0.72)";
-    if (ctx.roundRect) {
-      ctx.beginPath();
-      ctx.roundRect(44, y, 532, 47, 8);
-      ctx.fill();
-    } else {
-      ctx.fillRect(44, y, 532, 47);
-    }
     ctx.textAlign = "left";
     ctx.fillStyle = "#8B7769";
     ctx.font = "9.5px -apple-system, PingFang SC, sans-serif";
-    const purposeText = entry.purpose ? ` · 用途：${entry.purpose}` : "";
-    ctx.fillText(fitCanvasText(ctx, `${entry.date} · ${entry.type} · ${entry.expenseCat}${purposeText}`, 480), 56, y + 15);
+    ctx.fillText("账单合计", 58, 118);
+    ctx.fillText("入账笔数", 296, 118);
+    ctx.fillText("消费类别", 468, 118);
+    ctx.fillStyle = "#B65B2B";
+    ctx.font = "bold 19px -apple-system, PingFang SC, sans-serif";
+    ctx.fillText(`¥${total.toFixed(1)}`, 58, 143);
     ctx.fillStyle = "#3A2E25";
-    ctx.font = "bold 11.5px -apple-system, PingFang SC, sans-serif";
-    ctx.fillText(fitCanvasText(ctx, entry.title, 405), 56, y + 34);
+    ctx.font = "bold 16px -apple-system, PingFang SC, sans-serif";
+    ctx.fillText(`${entries.length} 笔`, 296, 143);
+    ctx.fillText(`${categories.length} 类`, 468, 143);
+    const categoryText = categories.length
+      ? categories.map(([name, amount]) => `${name} ¥${amount.toFixed(1)}`).join("　")
+      : "当前日期范围暂无可统计的入账记录";
+    ctx.fillStyle = "#756555";
+    ctx.font = "9.5px -apple-system, PingFang SC, sans-serif";
+    ctx.fillText(fitCanvasText(ctx, `分类：${categoryText}`, 508), 44, 179);
+    return 198;
+  }
+
+  function drawBillTableHeader(ctx, y) {
+    ctx.fillStyle = "#514138";
+    ctx.fillRect(44, y, 532, 25);
+    ctx.fillStyle = "#FFF9F0";
+    ctx.font = "bold 9px -apple-system, PingFang SC, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("日期", 50, y + 16);
+    ctx.fillText("类型", 132, y + 16);
+    ctx.fillText("消费内容", 202, y + 16);
+    ctx.fillText("报销用途", 404, y + 16);
     ctx.textAlign = "right";
-    ctx.fillStyle = "#B85B28";
-    ctx.font = "bold 13px -apple-system, PingFang SC, sans-serif";
-    ctx.fillText(`¥${Number(entry.amount || 0).toFixed(1)}`, 562, y + 31);
+    ctx.fillText("金额", 568, y + 16);
+    return y + 25;
+  }
+
+  function drawBillEntry(ctx, entry, y, rowIndex) {
+    if (rowIndex % 2 === 0) {
+      ctx.fillStyle = "rgba(247,241,233,0.66)";
+      ctx.fillRect(44, y, 532, 38);
+    }
+    ctx.strokeStyle = "#EEE4D8";
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    ctx.moveTo(44, y + 38);
+    ctx.lineTo(576, y + 38);
+    ctx.stroke();
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#5F5248";
+    ctx.font = "9px -apple-system, PingFang SC, sans-serif";
+    ctx.fillText(fitCanvasText(ctx, entry.date || "", 75), 50, y + 15);
+    ctx.fillStyle = "#8B7769";
+    ctx.font = "8px -apple-system, PingFang SC, sans-serif";
+    ctx.fillText(fitCanvasText(ctx, entry.type || "", 64), 132, y + 15);
+    ctx.fillStyle = "#A18B78";
+    ctx.fillText(fitCanvasText(ctx, entry.expenseCat || "", 64), 132, y + 29);
+    ctx.fillStyle = "#3A2E25";
+    ctx.font = "bold 9.5px -apple-system, PingFang SC, sans-serif";
+    ctx.fillText(fitCanvasText(ctx, entry.title || "", 194), 202, y + 15);
+    ctx.fillStyle = "#8B7769";
+    ctx.font = "8px -apple-system, PingFang SC, sans-serif";
+    ctx.fillText(fitCanvasText(ctx, entry.sub || "", 194), 202, y + 29);
+    ctx.fillStyle = "#6F6258";
+    ctx.font = "8.5px -apple-system, PingFang SC, sans-serif";
+    ctx.fillText(fitCanvasText(ctx, entry.purpose || "未填写", 104), 404, y + 22);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#B55A2B";
+    ctx.font = "bold 10.5px -apple-system, PingFang SC, sans-serif";
+    ctx.fillText(`¥${Number(entry.amount || 0).toFixed(1)}`, 568, y + 22);
+  }
+
+  function drawBillPageFooter(ctx, pageEntries, overallTotal, pageIndex) {
+    const pageTotal = pageEntries.reduce((sum, item) => sum + item.amount, 0);
+    ctx.fillStyle = "#F6EFE6";
+    ctx.fillRect(44, 795, 532, 28);
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#5D4D41";
+    ctx.font = "bold 9.5px -apple-system, PingFang SC, sans-serif";
+    ctx.fillText(`本页 ${pageEntries.length} 笔 · 小计 ¥${pageTotal.toFixed(1)}`, 56, 813);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#A35A31";
+    ctx.fillText(`区间总计 ¥${overallTotal.toFixed(1)}`, 564, 813);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#A18B78";
+    ctx.font = "8.5px -apple-system, PingFang SC, sans-serif";
+    ctx.fillText("文人与猫DIY生活馆 · 本页仅作家庭账目与内部报销记录", 310, 849);
   }
 
   function buildBillPageCanvases(entries, start, end) {
     const pages = [];
+    const overallTotal = entries.reduce((sum, item) => sum + item.amount, 0);
+    const meta = getBillDocumentMeta(start, end);
     let pageIndex = 0;
+    let pageEntries = [];
     let current = createBillPageCanvas();
-    let y = drawBillPageHeader(current.ctx, pageIndex, start, end) || 105;
-    y = drawBillSummary(current.ctx, entries, start, end);
+    drawBillPageHeader(current.ctx, pageIndex, start, end, meta);
+    let y = drawBillSummary(current.ctx, entries, start, end);
     current.ctx.fillStyle = "#3A2E25";
-    current.ctx.font = "bold 12px -apple-system, PingFang SC, sans-serif";
+    current.ctx.font = "bold 11.5px -apple-system, PingFang SC, sans-serif";
     current.ctx.fillText("账单明细", 44, y);
-    y += 14;
+    y += 9;
+    y = drawBillTableHeader(current.ctx, y);
 
-    entries.forEach(entry => {
-      if (y + 55 > 824) {
-        current.ctx.fillStyle = "#9A8171";
-        current.ctx.font = "9px -apple-system, PingFang SC, sans-serif";
-        current.ctx.textAlign = "center";
-        current.ctx.fillText("文人与猫DIY生活馆 · 页面仅作家庭账目记录", 310, 850);
+    entries.forEach((entry, index) => {
+      if (y + 38 > 782) {
+        drawBillPageFooter(current.ctx, pageEntries, overallTotal, pageIndex);
         pages.push(current.canvas);
         pageIndex += 1;
+        pageEntries = [];
         current = createBillPageCanvas();
-        drawBillPageHeader(current.ctx, pageIndex, start, end);
-        y = 120;
+        drawBillPageHeader(current.ctx, pageIndex, start, end, meta);
+        current.ctx.fillStyle = "#3A2E25";
+        current.ctx.font = "bold 11.5px -apple-system, PingFang SC, sans-serif";
+        current.ctx.fillText("账单明细续页", 44, 108);
+        y = drawBillTableHeader(current.ctx, 120);
       }
-      drawBillEntry(current.ctx, entry, y);
-      y += 54;
+      drawBillEntry(current.ctx, entry, y, index);
+      pageEntries.push(entry);
+      y += 38;
     });
     if (entries.length === 0) {
       current.ctx.fillStyle = "#9A8171";
-      current.ctx.font = "12px -apple-system, PingFang SC, sans-serif";
-      current.ctx.fillText("暂无入账记录", 44, y + 24);
+      current.ctx.font = "10.5px -apple-system, PingFang SC, sans-serif";
+      current.ctx.fillText("暂无入账记录", 50, y + 24);
     }
-    current.ctx.fillStyle = "#9A8171";
-    current.ctx.font = "9px -apple-system, PingFang SC, sans-serif";
-    current.ctx.textAlign = "center";
-    current.ctx.fillText("文人与猫DIY生活馆 · 页面仅作家庭账目记录", 310, 850);
+    drawBillPageFooter(current.ctx, pageEntries, overallTotal, pageIndex);
     pages.push(current.canvas);
     pages.forEach((canvas, idx) => {
       const ctx = canvas.getContext("2d");
@@ -11508,7 +11551,7 @@
     const end = document.getElementById("billEndDate").value || "结束日期";
     const safeStart = String(start).replace(/[^0-9]/g, "");
     const safeEnd = String(end).replace(/[^0-9]/g, "");
-    return `wenren-cats-bill-${safeStart}-${safeEnd}.${extension}`;
+    return `WRB_${safeStart}_${safeEnd}.${extension}`;
   }
 
   async function exportRangeBillPdf() {
