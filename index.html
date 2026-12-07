@@ -2948,6 +2948,15 @@
       box-shadow: 0 4px 14px rgba(45, 38, 32, 0.14);
       display: block;
       margin: 0 auto;
+      -webkit-touch-callout: default;
+      user-select: auto;
+    }
+    .receipt-img-wrap.save-highlight {
+      animation: receiptSaveGlow 1.1s ease-in-out 2;
+    }
+    @keyframes receiptSaveGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(217,119,54,0); }
+      50% { box-shadow: 0 0 0 4px rgba(217,119,54,0.2); }
     }
 
     /* 满减券与实付金额调节面板 */
@@ -3800,8 +3809,8 @@
     <div class="receipt-img-wrap" id="voucherImagePreviewBox" style="margin-top:10px;">
       <div style="padding:20px;font-size:12px;color:var(--text-sub);">正在生成报销凭证...</div>
     </div>
-    <button type="button" class="cart-submit" style="width:100%;padding:10px;margin-top:10px;" onclick="downloadOrShareReimbursementVoucher()">保存报销图片</button>
-    <div style="font-size:10px;color:#9A8171;text-align:center;margin-top:7px;">内部消费凭证，非税务发票；保存后转发，或直接长按上方图片发送给朋友</div>
+    <button type="button" class="cart-submit" style="width:100%;padding:10px;margin-top:10px;" onclick="downloadOrShareReimbursementVoucher()">保存到手机相册</button>
+    <div style="font-size:10px;color:#9A8171;text-align:center;margin-top:7px;">微信内会优先保存到相册；若系统不支持，请长按上方图片选择“保存图片”</div>
   </div>
 </div>
 
@@ -4174,7 +4183,7 @@
         🔗 复制链接/菜单
       </button>
       <button class="cart-submit" style="flex:1.15;padding:10px;" onclick="downloadOrShareReceiptImage()">
-        🖼️ 保存/发送图片
+        🖼️ 保存到手机相册
       </button>
     </div>
   </div>
@@ -5180,8 +5189,8 @@
   const STORAGE_KEY = resolveScopedStorageKey();
   const SUPABASE_URL = "https://extbwwdqwhcaeyazrkvd.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_BOtKzJWi3mAZMq3mvnR4WA_SEKe-6hq";
-  const APP_VERSION_NAME = "文人与猫1.0.2";
-  const APP_BUILD_VERSION = "1.0.2";
+  const APP_VERSION_NAME = "文人与猫1.0.3";
+  const APP_BUILD_VERSION = "1.0.3";
   const RUNTIME_CONFIG_ROOM_ID = "wenren_runtime_config_20261207";
   const DEFAULT_RUNTIME_CONFIG = {
     appVersion: APP_BUILD_VERSION,
@@ -11532,6 +11541,81 @@
     }, "image/png");
   }
 
+  function highlightCurrentImagePreview() {
+    const box = document.querySelector(".modal-mask.show .receipt-img-wrap") ||
+      document.getElementById("voucherImagePreviewBox") ||
+      document.getElementById("receiptImagePreviewBox");
+    if (!box) return;
+    box.scrollIntoView({ block: "center", behavior: "smooth" });
+    box.classList.remove("save-highlight");
+    void box.offsetWidth;
+    box.classList.add("save-highlight");
+    setTimeout(() => box.classList.remove("save-highlight"), 2400);
+  }
+
+  function invokeWeixinSaveImage(dataUrl) {
+    return new Promise((resolve, reject) => {
+      const invoke = () => {
+        try {
+          window.WeixinJSBridge.invoke("downloadImage", {
+            imgUrl: dataUrl,
+            isShowProgressTips: 1
+          }, result => {
+            const message = String(result?.err_msg || "");
+            if (message.includes("ok")) resolve(true);
+            else reject(new Error(message || "微信未能保存图片"));
+          });
+        } catch (error) {
+          reject(error);
+        }
+      };
+      if (window.WeixinJSBridge?.invoke) {
+        invoke();
+      } else {
+        document.addEventListener("WeixinJSBridgeReady", invoke, { once: true });
+        setTimeout(() => reject(new Error("微信保存接口未就绪")), 2600);
+      }
+    });
+  }
+
+  async function saveImageDataToPhone(dataUrl, fileName, label = "图片") {
+    if (!dataUrl) return false;
+    const userAgent = navigator.userAgent || "";
+    const isWeChat = /MicroMessenger/i.test(userAgent);
+    const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(userAgent);
+    if (isWeChat) {
+      try {
+        showGameToast("正在保存到手机相册…");
+        await invokeWeixinSaveImage(dataUrl);
+        showGameToast(`${label}已保存到手机相册`);
+        return true;
+      } catch (error) {
+        highlightCurrentImagePreview();
+        showGameToast("请长按图片，选择“保存图片”");
+        return false;
+      }
+    }
+    if (isMobile && navigator.share && navigator.canShare) {
+      try {
+        const blob = await fetch(dataUrl).then(resp => resp.blob());
+        const file = new File([blob], fileName, { type: "image/png" });
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: label });
+          return true;
+        }
+      } catch (error) {}
+    }
+    if (isMobile) {
+      highlightCurrentImagePreview();
+      showGameToast("请长按图片，选择“保存图片”");
+      return false;
+    }
+    const blob = await fetch(dataUrl).then(resp => resp.blob());
+    downloadBlobFile(blob, fileName);
+    showGameToast(`${label}已保存`);
+    return true;
+  }
+
   function openReimbursementVoucher(orderId) {
     const order = appState.orders.find(item => item.id === orderId);
     if (!order) return;
@@ -11706,16 +11790,7 @@
     const safeDate = String(order?.date || getTodayStr()).replace(/[^0-9]/g, "");
     const safeOrderId = String(order?.id || "order").replace(/[^a-zA-Z0-9]/g, "").slice(-8);
     const fileName = `wenren-cats-reimbursement-${safeDate}-${safeOrderId}.png`;
-    try {
-      const blob = await fetch(currentReimbursementDataUrl).then(resp => resp.blob());
-      downloadBlobFile(blob, fileName);
-      showGameToast("报销凭证已保存，可直接转发");
-    } catch (error) {
-      const link = document.createElement("a");
-      link.href = currentReimbursementDataUrl;
-      link.download = fileName;
-      link.click();
-    }
+    await saveImageDataToPhone(currentReimbursementDataUrl, fileName, "报销凭证");
   }
 
   // =========================================================================
@@ -11837,19 +11912,13 @@
     box.innerHTML = `<img src="${currentReceiptDataUrl}" alt="文人与猫DIY生活馆点餐单" />`;
   }
 
-  function downloadOrShareReceiptImage() {
+  async function downloadOrShareReceiptImage() {
     if (!currentReceiptDataUrl) return;
     const order = appState.orders.find(o => o.id === currentExportOrderId);
-    const fileName = `${appState.kitchenName}_点餐单_${order ? order.by : "菜单"}.png`;
-
-    // 触发浏览器图片下载（手机浏览器同时支持长按预览图直接转发微信）
-    const link = document.createElement("a");
-    link.href = currentReceiptDataUrl;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    alert("✅ 点餐单图片已开始下载！在手机上也可以直接长按上方小票图片发送给微信好友/大厨~");
+    const safeDate = String(order?.date || getTodayStr()).replace(/[^0-9]/g, "");
+    const safeOrderId = String(order?.id || "order").replace(/[^a-zA-Z0-9]/g, "").slice(-8);
+    const fileName = `wenren-cats-order-${safeDate}-${safeOrderId}.png`;
+    await saveImageDataToPhone(currentReceiptDataUrl, fileName, "点餐单");
   }
 
   function copyExportOrderLinkAndText() {
