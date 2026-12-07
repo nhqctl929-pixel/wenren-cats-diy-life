@@ -2992,7 +2992,10 @@
             <div style="font-size:13px;font-weight:800;color:var(--text-main);" id="almanacDateTitle">今日黄历</div>
             <div style="font-size:10.5px;color:var(--text-sub);margin-top:2px;" id="almanacLunarLine">农历与节气</div>
           </div>
-          <button type="button" class="mini-edit-btn" style="flex-shrink:0;" onclick="openFamilyCalendarEventModal()">+ 纪念日</button>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0;">
+            <button type="button" class="mini-edit-btn" onclick="openHoroscopeProfileModal()">星座档案</button>
+            <button type="button" class="mini-edit-btn" onclick="openFamilyCalendarEventModal()">+ 纪念日</button>
+          </div>
         </div>
         <div id="almanacFestivalTags" style="margin-top:6px;"></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px;">
@@ -3005,8 +3008,21 @@
             <div id="almanacJi" style="font-size:10.5px;line-height:1.45;color:#6F403B;margin-top:2px;">—</div>
           </div>
         </div>
+        <div id="almanacPlainSummary" style="font-size:10.5px;line-height:1.5;color:#6F5A48;margin-top:7px;padding:7px 8px;border-radius:9px;background:rgba(255,255,255,0.5);"></div>
+        <button type="button" class="mini-edit-btn" style="margin-top:6px;" onclick="openAlmanacGlossary()">查看黄历术语词典</button>
         <div id="familyEventsOnDate" style="font-size:10.5px;color:#9A5A74;margin-top:7px;line-height:1.45;"></div>
         <div style="font-size:9.5px;color:#A18B78;margin-top:6px;">农历与宜忌为传统民俗文化参考</div>
+      </div>
+
+      <div class="almanac-card" id="horoscopeCard" style="margin-top:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div>
+            <div style="font-size:13px;font-weight:800;color:var(--text-main);">✨ 家人星座小卡</div>
+            <div style="font-size:9.5px;color:var(--text-sub);margin-top:2px;">生日自动识别星座 · 仅供生活娱乐</div>
+          </div>
+          <button type="button" class="mini-edit-btn" onclick="openHoroscopeProfileModal()">设置生日</button>
+        </div>
+        <div id="horoscopeContent" style="margin-top:8px;"></div>
       </div>
 
       <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border-soft);">
@@ -3952,6 +3968,50 @@
   </div>
 </div>
 
+<!-- 黄历术语词典 -->
+<div class="modal-mask center-modal" id="almanacGlossaryModal" onclick="closeModal('almanacGlossaryModal')">
+  <div class="welcome-card" onclick="event.stopPropagation()" style="max-height:78vh;overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div>
+        <h3 style="font-size:16.5px;">📖 黄历术语小词典</h3>
+        <div style="font-size:10.5px;color:var(--text-sub);margin-top:2px;">传统名称与现代生活解释对照</div>
+      </div>
+      <span onclick="closeModal('almanacGlossaryModal')" style="cursor:pointer;font-size:18px;">✕</span>
+    </div>
+    <input type="text" id="almanacGlossarySearch" class="input-box" placeholder="搜索：动土、搬家、开市…" oninput="renderAlmanacGlossary()" />
+    <div id="almanacGlossaryList" style="margin-top:9px;"></div>
+    <div style="font-size:9.5px;color:#A18B78;margin-top:8px;">解释用于帮助理解传统黄历文字，不代表科学预测。</div>
+  </div>
+</div>
+
+<!-- 家人生日与星座档案 -->
+<div class="modal-mask center-modal" id="horoscopeProfileModal" onclick="closeModal('horoscopeProfileModal')">
+  <div class="welcome-card" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div>
+        <h3 style="font-size:16.5px;">✨ 家人生日与星座档案</h3>
+        <div style="font-size:10.5px;color:var(--text-sub);margin-top:2px;">填写生日后自动识别星座</div>
+      </div>
+      <span onclick="closeModal('horoscopeProfileModal')" style="cursor:pointer;font-size:18px;">✕</span>
+    </div>
+    <div style="padding:9px 10px;border-radius:10px;background:rgba(255,244,230,0.72);margin-bottom:10px;">
+      <div style="font-size:11px;color:var(--text-sub);">当前成员</div>
+      <div style="display:flex;align-items:center;gap:7px;margin-top:4px;">
+        <span id="horoscopeProfileAvatar"></span>
+        <strong id="horoscopeProfileName" style="font-size:13px;">家人</strong>
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--text-sub);margin-bottom:4px;">我的生日</div>
+    <input type="date" id="horoscopeBirthdayInput" class="input-box" onchange="updateHoroscopeBirthdayPreview()" />
+    <div id="horoscopeBirthdayPreview" style="font-size:11.5px;color:var(--primary);font-weight:700;min-height:20px;margin-top:7px;"></div>
+    <div id="horoscopeBirthdayMembers" style="margin-top:10px;"></div>
+    <div style="display:flex;gap:8px;margin-top:13px;">
+      <button class="cal-nav-btn" style="flex:1;padding:9px;" onclick="closeModal('horoscopeProfileModal')">关闭</button>
+      <button class="cart-submit" style="flex:1;padding:9px;" onclick="saveMyHoroscopeBirthday()">保存生日</button>
+    </div>
+  </div>
+</div>
+
 <script src="lunar.js"></script>
 <script src="supabase.min.js"></script>
 <script>
@@ -4440,7 +4500,7 @@
   const STORAGE_KEY = resolveScopedStorageKey();
   const SUPABASE_URL = "https://extbwwdqwhcaeyazrkvd.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_BOtKzJWi3mAZMq3mvnR4WA_SEKe-6hq";
-  const APP_BUILD_VERSION = "2026.12.07.2";
+  const APP_BUILD_VERSION = "2026.12.07.3";
   const RUNTIME_CONFIG_ROOM_ID = "wenren_runtime_config_20261207";
   const DEFAULT_RUNTIME_CONFIG = {
     appVersion: APP_BUILD_VERSION,
@@ -4480,13 +4540,62 @@
     ],
     holidayOverrides: []
   };
+  const HOROSCOPE_LIBRARY = [
+    { key: "aries", name: "白羊座", symbol: "♈", start: [3, 21], end: [4, 19], element: "火象", color: "珊瑚红", dish: "小炒黄牛肉", trait: "行动力强，适合把拖延的小事快速做完。" },
+    { key: "taurus", name: "金牛座", symbol: "♉", start: [4, 20], end: [5, 20], element: "土象", color: "燕麦奶白", dish: "动物淡黄油块", trait: "适合认真吃饭、整理预算，享受稳定的小幸福。" },
+    { key: "gemini", name: "双子座", symbol: "♊", start: [5, 21], end: [6, 21], element: "风象", color: "清透蓝", dish: "蒜蓉粉丝蒸基围虾", trait: "灵感多，适合聊天、采购和尝试新鲜搭配。" },
+    { key: "cancer", name: "巨蟹座", symbol: "♋", start: [6, 22], end: [7, 22], element: "水象", color: "暖杏色", dish: "番茄炒蛋", trait: "适合把节奏放慢，和家人吃一顿温暖的饭。" },
+    { key: "leo", name: "狮子座", symbol: "♌", start: [7, 23], end: [8, 22], element: "火象", color: "焦糖金", dish: "外酥里嫩糖醋里脊", trait: "适合展示你的用心，也别忘了夸夸认真做饭的人。" },
+    { key: "virgo", name: "处女座", symbol: "♍", start: [8, 23], end: [9, 22], element: "土象", color: "鼠尾草绿", dish: "蒜蓉上汤嫩菠菜", trait: "细节感在线，适合整理冰箱、列清单和做计划。" },
+    { key: "libra", name: "天秤座", symbol: "♎", start: [9, 23], end: [10, 23], element: "风象", color: "雾霾粉", dish: "家常红烧小排骨", trait: "适合做选择、协调口味，和家人共享一顿平衡的晚餐。" },
+    { key: "scorpio", name: "天蝎座", symbol: "♏", start: [10, 24], end: [11, 22], element: "水象", color: "莓果紫", dish: "家常金汤酸菜鱼片", trait: "专注力不错，适合处理重要事项，也适合吃点酸辣开胃菜。" },
+    { key: "sagittarius", name: "射手座", symbol: "♐", start: [11, 23], end: [12, 21], element: "火象", color: "落日橙", dish: "荷兰豆木耳炒山药", trait: "心情适合向外走，出门办事、散步和尝鲜都不错。" },
+    { key: "capricorn", name: "摩羯座", symbol: "♑", start: [12, 22], end: [1, 19], element: "土象", color: "深咖色", dish: "土豆胡萝卜焖牛腩", trait: "稳扎稳打的一天，适合完成积压任务和认真吃顿热饭。" },
+    { key: "aquarius", name: "水瓶座", symbol: "♒", start: [1, 20], end: [2, 18], element: "风象", color: "电光蓝", dish: "手打香水柠檬茶", trait: "想法新鲜，适合尝试新菜式，也适合给生活换个布置。" },
+    { key: "pisces", name: "双鱼座", symbol: "♓", start: [2, 19], end: [3, 20], element: "水象", color: "海盐蓝", dish: "西红柿滑牛肉汤", trait: "感受力细腻，适合听音乐、整理照片，给自己一点放空时间。" }
+  ];
+  const ALMANAC_GLOSSARY = {
+    "祭祀": "祭拜、追思或传统祈愿仪式。",
+    "祈福": "民俗中的祈愿、祝福仪式。",
+    "求嗣": "民俗中与求子、家庭愿望有关的仪式。",
+    "开光": "传统民俗中的象征性开启仪式。",
+    "嫁娶": "婚礼、领证或成婚相关安排。",
+    "纳采": "传统婚俗里提亲、订婚准备相关的事情。",
+    "冠笄": "古代成人礼，也可理解为成长仪式。",
+    "移徙": "搬家、更换住处。",
+    "入宅": "正式搬入新家。",
+    "开市": "开业、正式开始营业。",
+    "交易": "买卖、采购或商业往来。",
+    "立券": "签合同、办理交易凭证。",
+    "纳财": "收款、进账或做财务安排。",
+    "出货财": "支出钱款、采购或投资安排。",
+    "修造": "维修房屋、装修或改造空间。",
+    "动土": "开始土建、装修施工或破土工程。",
+    "起基": "建筑开工、打地基。",
+    "盖屋": "修建房屋、搭盖屋顶。",
+    "破土": "传统上与工程动土、安葬等事项相关。",
+    "安葬": "传统丧葬仪式相关事项。",
+    "修坟": "整理或修缮墓地。",
+    "出行": "出差、旅行、长途出行。",
+    "解除": "清理旧物、结束旧安排或解除旧事。",
+    "沐浴": "洗护、清洁身心。",
+    "扫舍": "打扫、整理房屋。",
+    "会亲友": "与家人、朋友见面聚餐。",
+    "栽种": "种植花草、蔬菜或绿植。",
+    "伐木": "砍伐树木或木料相关工程。",
+    "开仓": "打开仓库、清点库存。",
+    "斋醮": "传统道教仪式，普通生活可理解为祈福仪式。",
+    "诸事不宜": "不宜安排重要仪式或大型事项，日常小事仍可正常进行。",
+    "馀事勿取": "除了前面列出的少量事情，其他重要安排先缓一缓。",
+    "无": "当天没有特别推荐的民俗事项。"
+  };
   const CLOUD_SHARED_KEYS = [
     "kitchenName", "kitchenAvatarDataUrl", "familyCode", "cloudRoomId",
     "isOpen", "fridgeNotice", "startBudget", "seasoningFeeRate",
     "members", "expenseCategories", "menuCategories", "marketCategories",
     "menuSubcatMap", "marketSubcatMap", "dishes", "marketItems",
     "dishLikes", "dishSales", "orders", "messages", "outsideExpenses",
-    "chefHasNewOrder", "chefNewReviewInfo", "gameProfiles", "gameRedemptions", "familyCalendarEvents"
+    "chefHasNewOrder", "chefNewReviewInfo", "gameProfiles", "gameRedemptions", "familyCalendarEvents", "memberBirthdays"
   ];
   let cloudClient = null;
   let cloudChannel = null;
@@ -4966,6 +5075,7 @@
     gameProfiles: {},
     gameRedemptions: [],
     familyCalendarEvents: [],
+    memberBirthdays: {},
     messages: [
       { id: "msg_welcome", by: "大厨", time: "今天", text: "欢迎回家！今天想吃点什么尽管点，或者用转盘碰碰运气~", replies: [] }
     ]
@@ -5030,6 +5140,7 @@
     if (!appState.gameProfiles || typeof appState.gameProfiles !== "object") appState.gameProfiles = {};
     if (!Array.isArray(appState.gameRedemptions)) appState.gameRedemptions = [];
     if (!Array.isArray(appState.familyCalendarEvents)) appState.familyCalendarEvents = [];
+    if (!appState.memberBirthdays || typeof appState.memberBirthdays !== "object") appState.memberBirthdays = {};
     if (!Array.isArray(appState.expenseCategories) || appState.expenseCategories.length === 0) {
       appState.expenseCategories = [...DEFAULT_EXPENSE_CATEGORIES];
     }
@@ -6504,7 +6615,171 @@
   }
 
   function getFamilyEventsForDate(dateKey) {
-    return (appState.familyCalendarEvents || []).filter(item => item.date === dateKey);
+    const events = (appState.familyCalendarEvents || []).filter(item => item.date === dateKey);
+    const [, month, day] = String(dateKey).split("-").map(Number);
+    (appState.members || []).forEach(member => {
+      const birthday = appState.memberBirthdays?.[member.name];
+      if (!birthday) return;
+      const [, birthMonth, birthDay] = birthday.split("-").map(Number);
+      if (birthMonth === month && birthDay === day) {
+        events.push({
+          id: `birthday_${member.id || member.name}_${dateKey}`,
+          date: dateKey,
+          title: `${member.name}生日`,
+          type: "生日",
+          by: member.name,
+          isBirthday: true
+        });
+      }
+    });
+    return events;
+  }
+
+  function getZodiacSign(dateKey) {
+    const [, month, day] = String(dateKey || "").split("-").map(Number);
+    if (!month || !day) return null;
+    return HOROSCOPE_LIBRARY.find(sign => {
+      const [startMonth, startDay] = sign.start;
+      const [endMonth, endDay] = sign.end;
+      if (startMonth <= endMonth) {
+        return (month === startMonth && day >= startDay) || (month === endMonth && day <= endDay) ||
+          (month > startMonth && month < endMonth);
+      }
+      return (month === startMonth && day >= startDay) || (month === endMonth && day <= endDay);
+    }) || null;
+  }
+
+  function seededNumber(text, salt = 0) {
+    let hash = 2166136261 + salt;
+    for (let i = 0; i < String(text).length; i++) {
+      hash ^= String(text).charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    return Math.abs(hash);
+  }
+
+  function getDailyHoroscope(sign, dateKey) {
+    if (!sign) return null;
+    const base = `${sign.key}_${dateKey}`;
+    const overall = 68 + seededNumber(base, 11) % 27;
+    const mood = 65 + seededNumber(base, 23) % 31;
+    const luck = 66 + seededNumber(base, 37) % 31;
+    return {
+      overall,
+      mood,
+      luck,
+      number: 1 + seededNumber(base, 41) % 9,
+      advice: sign.trait,
+      color: sign.color,
+      dish: sign.dish
+    };
+  }
+
+  function renderAlmanacGlossary() {
+    const box = document.getElementById("almanacGlossaryList");
+    if (!box) return;
+    const keyword = (document.getElementById("almanacGlossarySearch")?.value || "").trim();
+    const entries = Object.entries(ALMANAC_GLOSSARY)
+      .filter(([term, desc]) => !keyword || term.includes(keyword) || desc.includes(keyword));
+    box.innerHTML = entries.length > 0
+      ? entries.map(([term, desc]) => `
+          <div class="game-task-row" style="align-items:flex-start;">
+            <strong style="font-size:11.5px;color:var(--primary);min-width:58px;">${escapeHTML(term)}</strong>
+            <span style="font-size:11px;color:var(--text-main);line-height:1.45;flex:1;text-align:right;">${escapeHTML(desc)}</span>
+          </div>
+        `).join("")
+      : `<div style="text-align:center;color:var(--text-sub);font-size:11.5px;padding:16px 0;">没有找到对应术语</div>`;
+  }
+
+  function openAlmanacGlossary(keyword = "") {
+    const input = document.getElementById("almanacGlossarySearch");
+    input.value = keyword;
+    renderAlmanacGlossary();
+    document.getElementById("almanacGlossaryModal").classList.add("show");
+  }
+
+  function showAlmanacTerm(term) {
+    openAlmanacGlossary(term);
+  }
+
+  function renderHoroscopeCard(dateKey) {
+    const box = document.getElementById("horoscopeContent");
+    if (!box) return;
+    const members = (appState.members || []).map(member => {
+      const birthday = appState.memberBirthdays?.[member.name] || "";
+      const sign = birthday ? getZodiacSign(birthday) : null;
+      return { member, birthday, sign, horoscope: sign ? getDailyHoroscope(sign, dateKey) : null };
+    });
+    if (!members.some(item => item.sign)) {
+      box.innerHTML = `
+        <div style="font-size:11.5px;color:var(--text-sub);line-height:1.55;">
+          还没有设置家人生日。填写生日后，就能在这里看到每个人的星座、幸运颜色和今日幸运菜。
+        </div>
+        <button type="button" class="mini-edit-btn" style="margin-top:7px;" onclick="openHoroscopeProfileModal()">现在设置</button>
+      `;
+      return;
+    }
+    box.innerHTML = members.filter(item => item.sign).map(item => `
+      <div style="padding:9px 10px;border-radius:11px;background:rgba(255,255,255,0.58);border:1px solid rgba(237,224,206,0.85);margin-bottom:7px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div style="display:flex;align-items:center;gap:7px;min-width:0;">
+            ${renderMemberAvatar(item.member.name, 23)}
+            <span style="font-size:12px;font-weight:800;">${escapeHTML(item.member.name)}</span>
+            <span class="almanac-badge" style="margin:0;">${item.sign.symbol} ${item.sign.name}</span>
+          </div>
+          <strong style="font-size:16px;color:var(--primary);">${item.horoscope.overall}</strong>
+        </div>
+        <div style="font-size:10.5px;color:var(--text-sub);line-height:1.5;margin-top:5px;">
+          心情 ${item.horoscope.mood} · 幸运 ${item.horoscope.luck} · 幸运色 ${escapeHTML(item.horoscope.color)} · 幸运数字 ${item.horoscope.number}
+        </div>
+        <div style="font-size:10.5px;color:var(--text-main);line-height:1.45;margin-top:3px;">🥘 今日幸运菜：<strong>${escapeHTML(item.horoscope.dish)}</strong></div>
+        <div style="font-size:10.5px;color:#8A6B53;line-height:1.45;margin-top:3px;">${escapeHTML(item.horoscope.advice)}</div>
+      </div>
+    `).join("");
+  }
+
+  function updateHoroscopeBirthdayPreview() {
+    const value = document.getElementById("horoscopeBirthdayInput").value;
+    const sign = getZodiacSign(value);
+    document.getElementById("horoscopeBirthdayPreview").textContent = sign
+      ? `${sign.symbol} ${sign.name} · ${sign.element} · 幸运菜示例：${sign.dish}`
+      : "请选择生日";
+  }
+
+  function renderHoroscopeBirthdayMembers() {
+    const box = document.getElementById("horoscopeBirthdayMembers");
+    if (!box) return;
+    box.innerHTML = (appState.members || []).map(member => {
+      const birthday = appState.memberBirthdays?.[member.name] || "";
+      const sign = birthday ? getZodiacSign(birthday) : null;
+      return `
+        <div class="game-task-row">
+          <span>${renderMemberAvatar(member.name, 20)} <strong>${escapeHTML(member.name)}</strong></span>
+          <span style="font-size:10.5px;color:var(--text-sub);">${birthday ? `${birthday} · ${sign?.name || ""}` : "未设置"}</span>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function openHoroscopeProfileModal() {
+    document.getElementById("horoscopeProfileAvatar").innerHTML = renderMemberAvatar(currentRole, 24);
+    document.getElementById("horoscopeProfileName").textContent = currentRole;
+    document.getElementById("horoscopeBirthdayInput").value = appState.memberBirthdays?.[currentRole] || "";
+    updateHoroscopeBirthdayPreview();
+    renderHoroscopeBirthdayMembers();
+    document.getElementById("horoscopeProfileModal").classList.add("show");
+  }
+
+  function saveMyHoroscopeBirthday() {
+    const birthday = document.getElementById("horoscopeBirthdayInput").value;
+    if (!birthday) {
+      alert("请先选择生日～");
+      return;
+    }
+    if (!appState.memberBirthdays || typeof appState.memberBirthdays !== "object") appState.memberBirthdays = {};
+    appState.memberBirthdays[currentRole] = birthday;
+    closeModal("horoscopeProfileModal");
+    saveState();
   }
 
   function renderCashier() {
@@ -6569,16 +6844,29 @@
     document.getElementById("almanacFestivalTags").innerHTML = festivalList.length > 0
       ? festivalList.map(name => `<span class="almanac-badge">${escapeHTML(name)}</span>`).join("")
       : `<span style="font-size:10px;color:var(--text-sub);">今日无传统节日标记</span>`;
-    document.getElementById("almanacYi").textContent = selectedMeta.yi.length ? selectedMeta.yi.join(" · ") : "诸事平常";
-    document.getElementById("almanacJi").textContent = selectedMeta.ji.length ? selectedMeta.ji.join(" · ") : "暂无特别禁忌";
+    const buildTermChips = (terms, tone) => terms.length
+      ? terms.map(term => `
+          <button type="button" class="mini-edit-btn" style="margin:2px 2px 0 0;padding:2px 5px;font-size:10px;color:${tone};" onclick="showAlmanacTerm('${term.replace(/'/g, "\\'")}')">
+            ${escapeHTML(term)} · ${escapeHTML(ALMANAC_GLOSSARY[term] || "传统事项")}
+          </button>
+        `).join("")
+      : `<span style="font-size:10px;color:var(--text-sub);">无特别事项</span>`;
+    document.getElementById("almanacYi").innerHTML = buildTermChips(selectedMeta.yi, "#2E7D32");
+    document.getElementById("almanacJi").innerHTML = buildTermChips(selectedMeta.ji, "#B03A2E");
+    const yiPlain = selectedMeta.yi.slice(0, 4).map(term => ALMANAC_GLOSSARY[term] || term).join("；");
+    const jiPlain = selectedMeta.ji.slice(0, 4).map(term => ALMANAC_GLOSSARY[term] || term).join("；");
+    document.getElementById("almanacPlainSummary").innerHTML =
+      `<strong style="color:#2E7D32;">生活版宜事：</strong>${escapeHTML(yiPlain || "日常事务可正常安排")}<br>` +
+      `<strong style="color:#B03A2E;">生活版忌事：</strong>${escapeHTML(jiPlain || "没有特别禁忌")}`;
     document.getElementById("familyEventsOnDate").innerHTML = selectedFamilyEvents.length
       ? selectedFamilyEvents.map(item => `
           <div style="display:flex;justify-content:space-between;gap:6px;align-items:center;margin-top:2px;">
-            <span>💗 ${escapeHTML(item.type)}：${escapeHTML(item.title)} · ${escapeHTML(item.by || "")}</span>
-            <span style="color:#C62828;cursor:pointer;flex-shrink:0;" onclick="deleteFamilyCalendarEvent('${item.id}')">删</span>
+            <span>${item.isBirthday ? "🎂" : "💗"} ${escapeHTML(item.type)}：${escapeHTML(item.title)} · ${escapeHTML(item.by || "")}</span>
+            ${item.isBirthday ? "" : `<span style="color:#C62828;cursor:pointer;flex-shrink:0;" onclick="deleteFamilyCalendarEvent('${item.id}')">删</span>`}
           </div>
         `).join("")
       : "";
+    renderHoroscopeCard(selectedDateStr);
 
     const dayEntries = entries.filter(e => e.date === selectedDateStr);
     const daySum = dayEntries.reduce((s, e) => s + e.amount, 0);
@@ -7152,6 +7440,7 @@
       gp: appState.gameProfiles || {},
       gr: (appState.gameRedemptions || []).slice(0, 30),
       ce: (appState.familyCalendarEvents || []).slice(0, 80),
+      mbd: appState.memberBirthdays || {},
       od: (appState.orders || []).slice(0, 15),
       gl: (appState.groceryList || []).slice(0, 30),
       ms: (appState.messages || []).slice(0, 20)
@@ -7196,6 +7485,9 @@
           const eMap = new Map((appState.familyCalendarEvents || []).map(item => [item.id, item]));
           data.ce.forEach(item => { if (!eMap.has(item.id)) eMap.set(item.id, item); });
           appState.familyCalendarEvents = Array.from(eMap.values());
+        }
+        if (data.mbd && typeof data.mbd === "object") {
+          appState.memberBirthdays = { ...(appState.memberBirthdays || {}), ...data.mbd };
         }
 
         // 按订单 id 合并订单与最新制作进度/评价
