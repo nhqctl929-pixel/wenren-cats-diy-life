@@ -995,7 +995,7 @@
       padding-bottom: 4px;
     }
     .cal-cell {
-      min-height: 48px;
+      min-height: 58px;
       border-radius: 8px;
       border: 1px solid #F2ECE4;
       background: #FFFEFC;
@@ -1026,6 +1026,78 @@
     .cal-day-num {
       font-size: 12px;
       font-weight: 600;
+    }
+    .cal-lunar {
+      min-height: 12px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 8.5px;
+      line-height: 1.05;
+      color: #8F7C6A;
+    }
+    .cal-cell.holiday {
+      border-color: #E7A09A;
+      background: #FFF4F2;
+    }
+    .cal-cell.workday {
+      border-color: #E9BE7A;
+      background: #FFF9ED;
+    }
+    .cal-cell.family-event {
+      box-shadow: inset 0 -3px 0 #D58BA5;
+    }
+    .cal-cell.selected .cal-lunar,
+    .cal-cell.selected .cal-day-label {
+      color: #FFF7EF !important;
+    }
+    .cal-day-label {
+      font-size: 8px;
+      line-height: 1;
+      color: #C0392B;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .almanac-card {
+      margin-top: 12px;
+      border-radius: 13px;
+      border: 1px solid #EDE0CE;
+      background: linear-gradient(145deg, rgba(255,248,236,0.86), rgba(255,255,255,0.62));
+      padding: 11px 12px;
+    }
+    .almanac-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: #FFF0E3;
+      color: #A65324;
+      font-size: 10px;
+      font-weight: 700;
+      margin: 2px 4px 2px 0;
+    }
+    .weather-forecast-list {
+      display: grid;
+      gap: 6px;
+      max-height: 54vh;
+      overflow-y: auto;
+      margin-top: 10px;
+    }
+    .weather-forecast-row {
+      display: grid;
+      grid-template-columns: 58px 1fr 52px 52px;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 9px;
+      border-radius: 11px;
+      border: 1px solid rgba(237,224,206,0.9);
+      background: rgba(255,255,255,0.62);
+      font-size: 11.5px;
+    }
+    .weather-forecast-row.today {
+      border-color: rgba(217,119,54,0.42);
+      background: rgba(255,244,230,0.8);
     }
     .cal-amt {
       font-size: 9.5px;
@@ -2670,7 +2742,7 @@
       <div style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;flex-wrap:wrap;">
         <div class="kitchen-title-wrap" onclick="openWelcomeModal(true)">
           <span id="kitchenAvatarDisplay"></span>
-          <span class="kitchen-title" id="kitchenNameDisplay">我的家庭小厨房</span>
+          <span class="kitchen-title" id="kitchenNameDisplay">我的生活馆</span>
           <svg class="ico-inline" viewBox="0 0 24 24" fill="none" stroke="#8C4A1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
         </div>
         <span class="family-code-badge" onclick="openFamilySyncModal()" title="家庭码与跨手机同步口令">
@@ -2694,10 +2766,10 @@
         <span class="env-pill" id="seasonPillBtn" onclick="cycleSeasonTheme()" title="点击切换四季主题UI">
           <span id="seasonIcon">❄️</span><span id="seasonLabel">冬季暖阳</span>
         </span>
-        <span class="weather-tip-text" id="weatherTipDisplay" onclick="fetchRealtimeWeather(true)" title="点击重新定位获取实时天气">
+        <span class="weather-tip-text" id="weatherTipDisplay" onclick="handleWeatherAreaClick()" title="点击刷新天气，长按查看15天天气">
           正在获取当地天气...
         </span>
-        <span class="env-pill" id="weatherBadgeBtn" onclick="fetchRealtimeWeather(true)" style="background:#FFF;border:1px solid var(--border-soft);color:var(--text-main);">
+        <span class="env-pill" id="weatherBadgeBtn" onclick="handleWeatherAreaClick()" style="background:#FFF;border:1px solid var(--border-soft);color:var(--text-main);" title="长按查看15天天气">
           <span id="weatherIcon">🌤️</span><span id="weatherTempText">定位中</span>
         </span>
         <button class="music-pill" id="bgmToggleBtn" onclick="toggleBgm()" title="开启/暂停治愈背景音乐">
@@ -2730,7 +2802,7 @@
   <!-- 缓慢暗光 + 星空流星打烊氛围条（每次打烊随机一句晚安提示词） -->
   <div class="closed-ambient-banner" id="closedAmbientBanner">
     <div style="flex:1;min-width:0;padding-right:8px;">
-      <div style="font-weight:700;color:#FFF5D6;font-size:12px;">✨ 星星亮起，小厨房已打烊</div>
+      <div style="font-weight:700;color:#FFF5D6;font-size:12px;">✨ 星星亮起，生活馆已打烊</div>
       <div id="closedQuoteText" style="font-size:11px;color:#D6DDF5;margin-top:2px;line-height:1.35;">今晚的烟火先收进梦里啦，大厨休息充电中...</div>
     </div>
     <span style="text-decoration:underline;cursor:pointer;font-weight:700;white-space:nowrap;color:#FFD54F;" onclick="setShopOpen(true)">恢复接单</span>
@@ -2902,6 +2974,29 @@
       </div>
       <div class="cal-grid" id="calendarGrid"></div>
 
+      <div class="almanac-card" id="calendarAlmanacCard">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:13px;font-weight:800;color:var(--text-main);" id="almanacDateTitle">今日黄历</div>
+            <div style="font-size:10.5px;color:var(--text-sub);margin-top:2px;" id="almanacLunarLine">农历与节气</div>
+          </div>
+          <button type="button" class="mini-edit-btn" style="flex-shrink:0;" onclick="openFamilyCalendarEventModal()">+ 纪念日</button>
+        </div>
+        <div id="almanacFestivalTags" style="margin-top:6px;"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px;">
+          <div style="padding:7px 8px;border-radius:9px;background:rgba(225,245,229,0.72);">
+            <strong style="font-size:10.5px;color:#2E7D32;">宜</strong>
+            <div id="almanacYi" style="font-size:10.5px;line-height:1.45;color:#375B42;margin-top:2px;">—</div>
+          </div>
+          <div style="padding:7px 8px;border-radius:9px;background:rgba(252,232,230,0.72);">
+            <strong style="font-size:10.5px;color:#B03A2E;">忌</strong>
+            <div id="almanacJi" style="font-size:10.5px;line-height:1.45;color:#6F403B;margin-top:2px;">—</div>
+          </div>
+        </div>
+        <div id="familyEventsOnDate" style="font-size:10.5px;color:#9A5A74;margin-top:7px;line-height:1.45;"></div>
+        <div style="font-size:9.5px;color:#A18B78;margin-top:6px;">农历与宜忌为传统民俗文化参考</div>
+      </div>
+
       <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border-soft);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
           <strong style="font-size:13px;" id="selectedDateTitle">当天消费明细</strong>
@@ -2927,10 +3022,10 @@
   <!-- 页面 5：大厨专属管理台（支持管理菜谱 + 管理菜市场单品调价/删改 + 家庭点赞榜） -->
   <div class="tab-page" id="page-chefadmin">
     <div class="admin-subtabs">
-      <button class="admin-subtab active" id="subtab-dishes" onclick="switchAdminSubtab('dishes')">菜谱</button>
-      <button class="admin-subtab" id="subtab-cats" onclick="switchAdminSubtab('cats')">类目</button>
-      <button class="admin-subtab" id="subtab-members" onclick="switchAdminSubtab('members')">家人/朋友</button>
-      <button class="admin-subtab" id="subtab-market" onclick="switchAdminSubtab('market')">生鲜调价</button>
+      <button class="admin-subtab active" id="subtab-dishes" onclick="switchAdminSubtab('dishes')">菜品管理</button>
+      <button class="admin-subtab" id="subtab-cats" onclick="switchAdminSubtab('cats')">分类管理</button>
+      <button class="admin-subtab" id="subtab-members" onclick="switchAdminSubtab('members')">成员与访客</button>
+      <button class="admin-subtab" id="subtab-market" onclick="switchAdminSubtab('market')">商品管理</button>
       <button class="admin-subtab" id="subtab-ranking" onclick="switchAdminSubtab('ranking')">光盘榜</button>
     </div>
 
@@ -2962,7 +3057,7 @@
       <div class="card-panel" style="background:linear-gradient(135deg,#FFF9F2 0%,#F7EFE4 100%);">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
           <div>
-            <h3 style="font-size:15.5px;color:var(--text-main);">菜市场生鲜单品调价与管理</h3>
+            <h3 style="font-size:15.5px;color:var(--text-main);">生活超市商品管理</h3>
             <p style="font-size:11.5px;color:var(--text-sub);margin-top:2px;">随菜市场肉菜水果涨跌自由改价，或删除不需要的食材</p>
           </div>
           <button class="cart-submit" style="padding:8px 13px;font-size:12px;" onclick="openAddMarketModal()">+ 传图加食材</button>
@@ -2971,7 +3066,7 @@
 
       <div class="card-panel">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <strong style="font-size:14px;">生鲜库商品（<span id="adminMarketCount">0</span>种）</strong>
+          <strong style="font-size:14px;">生活超市商品（<span id="adminMarketCount">0</span>种）</strong>
           <select id="adminMarketCatFilter" class="select-box" style="width:auto;padding:4px 8px;font-size:12px;" onchange="renderChefAdminMarket()">
             <option value="ALL">全部类目</option>
           </select>
@@ -2999,7 +3094,7 @@
             <h3 style="font-size:15px;">超市大类与小分类</h3>
             <p style="font-size:11.5px;color:var(--text-sub);margin-top:2px;">小象式两级分类可自由维护，商品所属大小类也可逐件修改</p>
           </div>
-          <button class="cart-submit" style="padding:6px 12px;font-size:12px;" onclick="addNewMarketCategory()">+ 新增生鲜类目</button>
+          <button class="cart-submit" style="padding:6px 12px;font-size:12px;" onclick="addNewMarketCategory()">+ 新增商品类目</button>
         </div>
         <div id="adminMarketCatList"></div>
       </div>
@@ -3018,7 +3113,7 @@
       </div>
 
       <div class="card-panel">
-        <div style="font-size:13.5px;font-weight:700;margin-bottom:8px;">当前厨房成员与访客名单</div>
+        <div style="font-size:13.5px;font-weight:700;margin-bottom:8px;">当前生活馆成员与访客名单</div>
         <div id="adminMembersList"></div>
       </div>
     </div>
@@ -3068,7 +3163,7 @@
   </button>
   <button class="nav-item" id="nav-chefadmin" style="display:none;" onclick="switchTab('chefadmin')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-    <span>菜谱管理</span>
+    <span>生活馆管理</span>
   </button>
 </div>
 
@@ -3083,17 +3178,17 @@
         <circle cx="31" cy="34" r="9" fill="#FFFDF9"/>
         <circle cx="32" cy="34" r="4.5" fill="#F39C12"/>
       </svg>
-      <h2 style="font-size:18px;color:var(--text-main);">欢迎来到家庭小厨房</h2>
-      <p style="font-size:12px;color:var(--text-sub);margin-top:3px;">新建自家小厨房，或输入家人分享的家庭码/同步口令</p>
+      <h2 style="font-size:18px;color:var(--text-main);">欢迎来到文人与猫DIY生活馆</h2>
+      <p style="font-size:12px;color:var(--text-sub);margin-top:3px;">新建自己的生活馆，或输入家人分享的家庭码/同步口令</p>
     </div>
 
     <div class="admin-subtabs" style="margin:0 0 12px;">
-      <button class="admin-subtab active" id="wtab-create" onclick="switchWelcomeMode('create')">新建我的厨房</button>
+      <button class="admin-subtab active" id="wtab-create" onclick="switchWelcomeMode('create')">新建我的生活馆</button>
       <button class="admin-subtab" id="wtab-join" onclick="switchWelcomeMode('join')">输家庭码进入</button>
     </div>
 
     <div id="welcome-create-pane">
-      <div style="font-size:12px;color:var(--text-sub);margin-bottom:4px;">小厨房名称：</div>
+      <div style="font-size:12px;color:var(--text-sub);margin-bottom:4px;">生活馆名称：</div>
       <input type="text" id="welcomeKitchenInput" class="input-box" placeholder="例如：林家私房小馆 / 暖暖深夜食堂" maxlength="18" oninput="updateKitchenAvatarPreview()" />
 
       <div class="avatar-edit-row">
@@ -3111,22 +3206,22 @@
       <input type="text" id="welcomeFamilyCodeInput" class="input-box" placeholder="请自己输入专属家庭码，例如：LIN0520" maxlength="14" />
       <div style="font-size:11.5px;color:var(--text-sub);margin-top:8px;">灵感快捷选：</div>
       <div class="chip-group" style="margin-top:5px;">
-        <div class="chip" onclick="setWelcomePreset('林大厨的家庭小厨房')">林大厨的家庭小厨房</div>
+        <div class="chip" onclick="setWelcomePreset('林大厨的生活馆')">林大厨的生活馆</div>
         <div class="chip" onclick="setWelcomePreset('今天吃点啥小馆')">今天吃点啥小馆</div>
         <div class="chip" onclick="setWelcomePreset('幸福一家人食堂')">幸福一家人食堂</div>
       </div>
-      <button class="cart-submit" style="width:100%;padding:11px;font-size:14.5px;margin-top:4px;" onclick="saveWelcomeKitchenName()">保存并进入厨房</button>
+      <button class="cart-submit" style="width:100%;padding:11px;font-size:14.5px;margin-top:4px;" onclick="saveWelcomeKitchenName()">保存并进入生活馆</button>
       <button type="button" class="cal-nav-btn" style="width:100%;padding:9px;margin-top:9px;color:#B33A2F;border-color:#E7C2BC;font-size:11.5px;" onclick="clearCurrentUserDataAndRestart()">清除此用户的本机数据并重新开始</button>
       <div style="font-size:10.5px;color:#9A8171;margin-top:5px;text-align:center;">只清除当前链接用户保存在本机的数据，不影响其他用户。</div>
     </div>
 
     <div id="welcome-join-pane" style="display:none;">
-      <div style="font-size:12px;color:var(--text-sub);margin-bottom:4px;">输入家庭码 或 粘贴家人发来的【家庭厨房邀请/订单同步口令】：</div>
-      <textarea id="joinSyncCodeInput" class="input-box" rows="3" style="font-size:12.5px;" placeholder="支持直接输入家庭码（如 8866）或粘贴整段同步口令，免建店直接进入家人厨房~"></textarea>
+      <div style="font-size:12px;color:var(--text-sub);margin-bottom:4px;">输入家庭码 或 粘贴家人发来的【生活馆邀请/订单同步口令】：</div>
+      <textarea id="joinSyncCodeInput" class="input-box" rows="3" style="font-size:12.5px;" placeholder="支持直接输入家庭码（如 8866）或粘贴整段同步口令，免建店直接进入共享生活馆~"></textarea>
       <div style="font-size:11px;color:var(--text-sub);margin-top:6px;line-height:1.45;">
         💡 提示：如果家人发了带参数的专属链接，打开网页时会自动识别并免设置进入哦！
       </div>
-      <button class="cart-submit" style="width:100%;padding:11px;font-size:14.5px;margin-top:12px;" onclick="applyJoinCodeFromWelcome()">立即进入家人厨房</button>
+      <button class="cart-submit" style="width:100%;padding:11px;font-size:14.5px;margin-top:12px;" onclick="applyJoinCodeFromWelcome()">立即进入共享生活馆</button>
     </div>
   </div>
 </div>
@@ -3139,13 +3234,13 @@
       <span onclick="closeModal('familySyncModal')" style="cursor:pointer;font-size:18px;">✕</span>
     </div>
     <p style="font-size:12px;color:var(--text-sub);line-height:1.5;">
-      当前厨房：<strong><span id="syncKitchenNameText"></span></strong> · 家庭码：<strong style="color:var(--primary);"><span id="syncFamilyCodeText"></span></strong>
+      当前生活馆：<strong><span id="syncKitchenNameText"></span></strong> · 家庭码：<strong style="color:var(--primary);"><span id="syncFamilyCodeText"></span></strong>
     </p>
     <div id="cloudSyncStatusText" style="font-size:11.5px;font-weight:700;color:#9A7358;margin-top:6px;">正在连接实时同步...</div>
 
     <div style="background:var(--primary-light);border:1px solid var(--border-soft);border-radius:12px;padding:10px;margin-top:10px;">
       <div style="font-size:12.5px;font-weight:700;color:var(--primary);margin-bottom:4px;">① 分享给家人（免建店 + 同步最新订单）</div>
-      <div style="font-size:11.5px;color:var(--text-sub);margin-bottom:8px;">点餐下单后，复制下方【家庭同步口令】发到微信群，家人或大厨粘贴即可看到你的新订单和厨房配置：</div>
+      <div style="font-size:11.5px;color:var(--text-sub);margin-bottom:8px;">点餐下单后，复制下方【家庭同步口令】发到微信群，家人或大厨粘贴即可看到你的新订单和生活馆配置：</div>
       <div style="display:flex;gap:6px;">
         <button class="cart-submit" style="flex:1;padding:8px 10px;font-size:12px;" onclick="copyFamilySyncPacket()">复制同步口令发微信</button>
         <button class="cal-nav-btn" style="padding:8px 10px;font-size:12px;" onclick="copyInviteLinkOnly()">仅复制邀请链接</button>
@@ -3154,7 +3249,7 @@
 
     <div style="margin-top:12px;">
       <div style="font-size:12.5px;font-weight:700;color:var(--text-main);margin-bottom:4px;">② 接收家人发来的同步口令 / 切换家庭码</div>
-      <textarea id="modalImportSyncInput" class="input-box" rows="3" style="font-size:12px;" placeholder="把家人发来的同步口令粘贴到这里，点击下方按钮立即同步TA的订单与厨房..."></textarea>
+      <textarea id="modalImportSyncInput" class="input-box" rows="3" style="font-size:12px;" placeholder="把家人发来的同步口令粘贴到这里，点击下方按钮立即同步TA的订单与生活馆..."></textarea>
       <div style="display:flex;gap:8px;margin-top:8px;">
         <button class="cal-nav-btn" style="flex:1;padding:9px;" onclick="closeModal('familySyncModal')">关闭</button>
         <button class="cart-submit" style="flex:1;padding:9px;" onclick="importSyncPacketFromModal()">导入并同步订单</button>
@@ -3271,8 +3366,33 @@
     <div style="font-size:12.5px;font-weight:800;color:var(--text-main);margin:13px 0 2px;">今日任务</div>
     <div id="dailyTaskList"></div>
 
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:13px 0 2px;">
+      <div style="font-size:12.5px;font-weight:800;color:var(--text-main);">生活币兑换</div>
+      <span style="font-size:10px;color:var(--text-sub);">兑换后由大厨确认安排</span>
+    </div>
+    <div id="gameRewardList"></div>
+    <div id="gameRedemptionStatusList" style="margin-top:5px;"></div>
+
     <div style="font-size:12.5px;font-weight:800;color:var(--text-main);margin:13px 0 5px;">家庭生活币</div>
     <div id="gameplayFamilyRanking" style="background:rgba(255,255,255,0.58);border:1px solid var(--border-soft);border-radius:12px;padding:5px 10px;"></div>
+  </div>
+</div>
+
+<!-- 长按天气：15 天预报 -->
+<div class="modal-mask center-modal" id="weatherForecastModal" onclick="closeModal('weatherForecastModal')">
+  <div class="welcome-card" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <h3 style="font-size:17px;">🌤️ 未来 15 天天气</h3>
+        <div id="weatherForecastLocation" style="font-size:10.5px;color:var(--text-sub);margin-top:2px;">当前位置 · Open-Meteo</div>
+      </div>
+      <span onclick="closeModal('weatherForecastModal')" style="cursor:pointer;font-size:18px;color:var(--text-sub);">✕</span>
+    </div>
+    <div id="weatherForecastCurrent" style="margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,244,230,0.72);font-size:12px;color:var(--text-main);line-height:1.5;">
+      正在读取天气...
+    </div>
+    <div class="weather-forecast-list" id="weatherForecastList"></div>
+    <div style="font-size:9.5px;color:#A18B78;margin-top:8px;">预报会受天气变化影响，出门前可点击顶部天气再次刷新。</div>
   </div>
 </div>
 
@@ -3384,7 +3504,7 @@
 
       <div id="payPasswordSection">
         <div style="font-size:12px;color:var(--text-main);font-weight:700;margin-bottom:4px;">
-          🔐 请输入家庭支付密码（即本厨房家庭码）：
+          🔐 请输入家庭支付密码（即本生活馆家庭码）：
         </div>
         <input type="password" id="payPasswordInput" class="input-box" placeholder="输入家庭码完成付款..." style="letter-spacing:2px;font-size:15px;" />
         <div style="font-size:11px;color:var(--text-sub);margin-top:4px;">
@@ -3794,6 +3914,32 @@
   </div>
 </div>
 
+<!-- 家庭纪念日 -->
+<div class="modal-mask center-modal" id="familyCalendarEventModal" onclick="closeModal('familyCalendarEventModal')">
+  <div class="welcome-card" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="font-size:16.5px;">📅 添加家庭纪念日</h3>
+      <span onclick="closeModal('familyCalendarEventModal')" style="cursor:pointer;font-size:18px;">✕</span>
+    </div>
+    <div style="font-size:11px;color:var(--text-sub);margin-bottom:4px;">日期</div>
+    <input type="date" id="familyEventDate" class="input-box" />
+    <div style="font-size:11px;color:var(--text-sub);margin:10px 0 4px;">纪念日名称</div>
+    <input type="text" id="familyEventTitle" class="input-box" maxlength="20" placeholder="例如：崽崽生日、第一次一起吃饭" />
+    <div style="font-size:11px;color:var(--text-sub);margin:10px 0 4px;">类型</div>
+    <select id="familyEventType" class="select-box">
+      <option value="生日">生日</option>
+      <option value="纪念日">纪念日</option>
+      <option value="家庭约定">家庭约定</option>
+      <option value="其他">其他</option>
+    </select>
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button class="cal-nav-btn" style="flex:1;padding:9px;" onclick="closeModal('familyCalendarEventModal')">取消</button>
+      <button class="cart-submit" style="flex:1;padding:9px;" onclick="saveFamilyCalendarEvent()">保存到日历</button>
+    </div>
+  </div>
+</div>
+
+<script src="lunar.js"></script>
 <script src="supabase.min.js"></script>
 <script>
   // =========================================================================
@@ -4281,7 +4427,7 @@
   const STORAGE_KEY = resolveScopedStorageKey();
   const SUPABASE_URL = "https://extbwwdqwhcaeyazrkvd.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_BOtKzJWi3mAZMq3mvnR4WA_SEKe-6hq";
-  const APP_BUILD_VERSION = "2026.12.07.1";
+  const APP_BUILD_VERSION = "2026.12.07.2";
   const RUNTIME_CONFIG_ROOM_ID = "wenren_runtime_config_20261207";
   const DEFAULT_RUNTIME_CONFIG = {
     appVersion: APP_BUILD_VERSION,
@@ -4310,7 +4456,16 @@
       { label: "3菜1汤", dish: 3, soup: 1 },
       { label: "4菜1汤", dish: 4, soup: 1 },
       { label: "2菜0汤", dish: 2, soup: 0 }
-    ]
+    ],
+    rewardCatalog: [
+      { id: "wheel_extra", icon: "🎡", title: "限定口味转盘", desc: "多抽一次今日限定组合", cost: 10, enabled: true },
+      { id: "theme_sticker", icon: "❄️", title: "节日贴纸主题", desc: "解锁一组节日首页贴纸", cost: 30, enabled: true },
+      { id: "chef_sweet", icon: "🍮", title: "甜品饮品心愿券", desc: "请大厨安排一份甜品或饮品", cost: 50, enabled: true },
+      { id: "family_day", icon: "📅", title: "家庭纪念日", desc: "在日历中新增一个家庭纪念日", cost: 80, enabled: true },
+      { id: "weekend_dish", icon: "🍲", title: "周末心愿菜", desc: "请大厨本周安排一道心愿菜", cost: 120, enabled: true },
+      { id: "avatar_frame", icon: "👑", title: "限定头像框", desc: "解锁一枚生活馆限定头像框", cost: 200, enabled: true }
+    ],
+    holidayOverrides: []
   };
   const CLOUD_SHARED_KEYS = [
     "kitchenName", "kitchenAvatarDataUrl", "familyCode", "cloudRoomId",
@@ -4318,7 +4473,7 @@
     "members", "expenseCategories", "menuCategories", "marketCategories",
     "menuSubcatMap", "marketSubcatMap", "dishes", "marketItems",
     "dishLikes", "dishSales", "orders", "messages", "outsideExpenses",
-    "chefHasNewOrder", "chefNewReviewInfo", "gameProfiles"
+    "chefHasNewOrder", "chefNewReviewInfo", "gameProfiles", "gameRedemptions", "familyCalendarEvents"
   ];
   let cloudClient = null;
   let cloudChannel = null;
@@ -4356,6 +4511,9 @@
     const presets = Array.isArray(source.wheelPresets) && source.wheelPresets.length > 0
       ? source.wheelPresets
       : DEFAULT_RUNTIME_CONFIG.wheelPresets;
+    const rewards = Array.isArray(source.rewardCatalog) && source.rewardCatalog.length > 0
+      ? source.rewardCatalog
+      : DEFAULT_RUNTIME_CONFIG.rewardCatalog;
     return {
       ...DEFAULT_RUNTIME_CONFIG,
       ...source,
@@ -4373,7 +4531,22 @@
         label: String(preset.label || `组合${idx + 1}`),
         dish: Math.max(0, Math.min(6, Number(preset.dish) || 0)),
         soup: Math.max(0, Math.min(3, Number(preset.soup) || 0))
-      }))
+      })),
+      rewardCatalog: rewards.map((reward, idx) => ({
+        id: String(reward.id || `reward_${idx}`),
+        icon: String(reward.icon || "🎁"),
+        title: String(reward.title || "生活馆礼物"),
+        desc: String(reward.desc || ""),
+        cost: Math.max(0, Number(reward.cost) || 0),
+        enabled: reward.enabled !== false
+      })),
+      holidayOverrides: Array.isArray(source.holidayOverrides)
+        ? source.holidayOverrides.map(item => ({
+            date: String(item.date || ""),
+            name: String(item.name || "节假日"),
+            workday: !!item.workday
+          })).filter(item => item.date)
+        : []
     };
   }
 
@@ -4645,6 +4818,11 @@
   let selectedDishForModal = null;
   let currentSeason = detectNaturalSeason();
   let weatherState = { icon: "🌤️", temp: "定位中", tip: "正在获取当地实时天气，为你推荐今日菜单..." };
+  let weatherForecastDays = [];
+  let weatherForecastTimezone = "";
+  let weatherLongPressTimer = null;
+  let weatherLongPressTriggered = false;
+  let weatherRequestInFlight = false;
 
   let pendingNewDishImg = "";
   let pendingEditDishImg = "";
@@ -4748,7 +4926,7 @@
   }
 
   let appState = {
-    kitchenName: "我的家庭小厨房",
+    kitchenName: "我的生活馆",
     kitchenAvatarDataUrl: "",
     familyCode: "",
     cloudRoomId: "",
@@ -4773,6 +4951,8 @@
     chefHasNewOrder: false,
     chefNewReviewInfo: null, // { by, stars, comment, orderId }
     gameProfiles: {},
+    gameRedemptions: [],
+    familyCalendarEvents: [],
     messages: [
       { id: "msg_welcome", by: "大厨", time: "今天", text: "欢迎回家！今天想吃点什么尽管点，或者用转盘碰碰运气~", replies: [] }
     ]
@@ -4835,6 +5015,8 @@
     if (!Array.isArray(appState.messages)) appState.messages = [];
     if (!Array.isArray(appState.outsideExpenses)) appState.outsideExpenses = [];
     if (!appState.gameProfiles || typeof appState.gameProfiles !== "object") appState.gameProfiles = {};
+    if (!Array.isArray(appState.gameRedemptions)) appState.gameRedemptions = [];
+    if (!Array.isArray(appState.familyCalendarEvents)) appState.familyCalendarEvents = [];
     if (!Array.isArray(appState.expenseCategories) || appState.expenseCategories.length === 0) {
       appState.expenseCategories = [...DEFAULT_EXPENSE_CATEGORIES];
     }
@@ -4963,6 +5145,7 @@
     renderAll();
     initializeCloudSync();
     startRuntimeConfigSync();
+    initWeatherLongPress();
     syncIntroViewportHeight();
     startIntroAmbientMusic();
 
@@ -5102,7 +5285,7 @@
   function updateKitchenAvatarPreview() {
     const name = (document.getElementById("welcomeKitchenInput")?.value || "").trim()
       || appState.kitchenName
-      || "家庭小厨房";
+      || "我的生活馆";
     const preview = document.getElementById("welcomeKitchenAvatarPreview");
     const resetBtn = document.getElementById("welcomeKitchenAvatarResetBtn");
     if (preview) {
@@ -6255,6 +6438,62 @@
     return entries;
   }
 
+  function getCalendarDayMeta(dateKey) {
+    const [year, month, day] = String(dateKey).split("-").map(Number);
+    const meta = {
+      lunarText: "",
+      lunarFull: "",
+      festivals: [],
+      jieQi: "",
+      yi: [],
+      ji: [],
+      holidayName: "",
+      isHoliday: false,
+      isWorkday: false
+    };
+    if (!year || !month || !day) return meta;
+    const override = (runtimeConfig.holidayOverrides || []).find(item => item.date === dateKey);
+    if (override) {
+      meta.holidayName = override.name;
+      meta.isHoliday = !override.workday;
+      meta.isWorkday = override.workday;
+    }
+    try {
+      if (!window.Solar || typeof window.Solar.fromYmd !== "function") return meta;
+      const solar = window.Solar.fromYmd(year, month, day);
+      const lunar = solar.getLunar();
+      meta.festivals = [...new Set([
+        ...(solar.getFestivals() || []),
+        ...(lunar.getFestivals() || [])
+      ])];
+      const holiday = window.HolidayUtil?.getHoliday(year, month, day);
+      if (!override && holiday) {
+        meta.holidayName = holiday.getName() || "";
+        meta.isHoliday = !holiday.isWork();
+        meta.isWorkday = !!holiday.isWork();
+      }
+      meta.lunarText = `${lunar.getMonthInChinese()}月${lunar.getDayInChinese()}`;
+      meta.lunarFull = `${lunar.getYearInGanZhi()}${lunar.getYearShengXiao()}年 · ${lunar.getMonthInChinese()}月${lunar.getDayInChinese()}`;
+      meta.jieQi = lunar.getJieQi() || "";
+      meta.yi = (lunar.getDayYi() || []).slice(0, 8);
+      meta.ji = (lunar.getDayJi() || []).slice(0, 8);
+    } catch (error) {
+      console.warn("Calendar lunar error:", error.message || error);
+      meta.lunarFull = "农历信息暂不可用";
+    }
+    return meta;
+  }
+
+  function getWeekdayLabel(dateKey) {
+    const [year, month, day] = String(dateKey).split("-").map(Number);
+    if (!year || !month || !day) return "";
+    return ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"][new Date(year, month - 1, day).getDay()];
+  }
+
+  function getFamilyEventsForDate(dateKey) {
+    return (appState.familyCalendarEvents || []).filter(item => item.date === dateKey);
+  }
+
   function renderCashier() {
     const entries = getAllExpenseEntries();
     const totalSpent = entries.reduce((s, e) => s + e.amount, 0);
@@ -6288,14 +6527,45 @@
       const amt = dailyMap[dateKey] || 0;
       const isToday = dateKey === todayStr;
       const isSel = dateKey === selectedDateStr;
+      const meta = getCalendarDayMeta(dateKey);
+      const familyEvents = getFamilyEventsForDate(dateKey);
+      const eventTitle = familyEvents[0]?.title || "";
+      const holidayLabel = meta.holidayName || meta.festivals[0] || "";
+      const subLabel = eventTitle || holidayLabel || meta.jieQi || meta.lunarText;
+      const subStyle = eventTitle
+        ? "color:#9A5A74;font-weight:700;"
+        : (holidayLabel ? "color:#C0392B;font-weight:700;" : "");
       cellsHtml += `
-        <div class="cal-cell ${isToday ? 'today' : ''} ${isSel ? 'selected' : ''}" onclick="selectCalDate('${dateKey}')">
+        <div class="cal-cell ${isToday ? 'today' : ''} ${isSel ? 'selected' : ''} ${meta.isHoliday ? 'holiday' : ''} ${meta.isWorkday ? 'workday' : ''} ${familyEvents.length ? 'family-event' : ''}" onclick="selectCalDate('${dateKey}')">
           <span class="cal-day-num">${day}</span>
+          <span class="cal-lunar" style="${subStyle}">${escapeHTML(subLabel || " ")}</span>
+          ${meta.isWorkday ? `<span class="cal-day-label">班</span>` : ""}
           <span class="cal-amt">${amt > 0 ? '¥' + (amt >= 100 ? Math.round(amt) : amt.toFixed(1)) : ''}</span>
         </div>
       `;
     }
     document.getElementById("calendarGrid").innerHTML = cellsHtml;
+
+    const selectedMeta = getCalendarDayMeta(selectedDateStr);
+    const selectedFamilyEvents = getFamilyEventsForDate(selectedDateStr);
+    const festivalList = [...new Set([selectedMeta.holidayName, ...selectedMeta.festivals].filter(Boolean))];
+    document.getElementById("almanacDateTitle").textContent =
+      `${selectedDateStr} · ${getWeekdayLabel(selectedDateStr)}`;
+    document.getElementById("almanacLunarLine").textContent =
+      `${selectedMeta.lunarFull || "农历信息暂不可用"}${selectedMeta.jieQi ? ` · ${selectedMeta.jieQi}` : ""}`;
+    document.getElementById("almanacFestivalTags").innerHTML = festivalList.length > 0
+      ? festivalList.map(name => `<span class="almanac-badge">${escapeHTML(name)}</span>`).join("")
+      : `<span style="font-size:10px;color:var(--text-sub);">今日无传统节日标记</span>`;
+    document.getElementById("almanacYi").textContent = selectedMeta.yi.length ? selectedMeta.yi.join(" · ") : "诸事平常";
+    document.getElementById("almanacJi").textContent = selectedMeta.ji.length ? selectedMeta.ji.join(" · ") : "暂无特别禁忌";
+    document.getElementById("familyEventsOnDate").innerHTML = selectedFamilyEvents.length
+      ? selectedFamilyEvents.map(item => `
+          <div style="display:flex;justify-content:space-between;gap:6px;align-items:center;margin-top:2px;">
+            <span>💗 ${escapeHTML(item.type)}：${escapeHTML(item.title)} · ${escapeHTML(item.by || "")}</span>
+            <span style="color:#C62828;cursor:pointer;flex-shrink:0;" onclick="deleteFamilyCalendarEvent('${item.id}')">删</span>
+          </div>
+        `).join("")
+      : "";
 
     const dayEntries = entries.filter(e => e.date === selectedDateStr);
     const daySum = dayEntries.reduce((s, e) => s + e.amount, 0);
@@ -6435,6 +6705,43 @@
     renderCashier();
   }
 
+  function openFamilyCalendarEventModal() {
+    document.getElementById("familyEventDate").value = selectedDateStr || getTodayStr();
+    document.getElementById("familyEventTitle").value = "";
+    document.getElementById("familyEventType").value = "纪念日";
+    document.getElementById("familyCalendarEventModal").classList.add("show");
+  }
+
+  function saveFamilyCalendarEvent() {
+    const date = document.getElementById("familyEventDate").value;
+    const title = (document.getElementById("familyEventTitle").value || "").trim();
+    const type = document.getElementById("familyEventType").value || "纪念日";
+    if (!date || !title) {
+      alert("请填写日期和纪念日名称～");
+      return;
+    }
+    if (!Array.isArray(appState.familyCalendarEvents)) appState.familyCalendarEvents = [];
+    appState.familyCalendarEvents.push({
+      id: "cal_evt_" + Date.now(),
+      date,
+      title,
+      type,
+      by: currentRole,
+      createdAt: new Date().toISOString()
+    });
+    selectedDateStr = date;
+    calYear = Number(date.slice(0, 4)) || calYear;
+    calMonth = Math.max(0, Math.min(11, Number(date.slice(5, 7)) - 1));
+    closeModal("familyCalendarEventModal");
+    saveState();
+  }
+
+  function deleteFamilyCalendarEvent(eventId) {
+    if (!confirm("确定删除这个家庭纪念日吗？")) return;
+    appState.familyCalendarEvents = (appState.familyCalendarEvents || []).filter(item => item.id !== eventId);
+    saveState();
+  }
+
   function switchChartMode(mode, btn) {
     chartMode = mode;
     document.querySelectorAll(".chart-tab").forEach(b => b.classList.remove("active"));
@@ -6493,12 +6800,113 @@
     renderAll();
   }
 
+  function getWeatherMeta(code, tempVal = 20) {
+    if (code >= 71 && code <= 86) return { icon: "❄️", label: "降雪" };
+    if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95) return { icon: "🌧️", label: "有雨" };
+    if (code >= 1 && code <= 48) return { icon: "⛅", label: "多云" };
+    if (tempVal <= 10) return { icon: "🧥", label: "偏凉" };
+    if (tempVal >= 30) return { icon: "🍹", label: "偏热" };
+    return { icon: "☀️", label: "晴朗" };
+  }
+
+  function beginWeatherLongPress() {
+    weatherLongPressTriggered = false;
+    if (weatherLongPressTimer) clearTimeout(weatherLongPressTimer);
+    weatherLongPressTimer = setTimeout(() => {
+      weatherLongPressTriggered = true;
+      openWeatherForecastModal();
+    }, 650);
+  }
+
+  function endWeatherLongPress() {
+    if (weatherLongPressTimer) clearTimeout(weatherLongPressTimer);
+    weatherLongPressTimer = null;
+  }
+
+  function handleWeatherAreaClick() {
+    if (weatherLongPressTriggered) {
+      weatherLongPressTriggered = false;
+      return;
+    }
+    fetchRealtimeWeather(true);
+  }
+
+  function initWeatherLongPress() {
+    ["weatherTipDisplay", "weatherBadgeBtn"].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el || el.dataset.longPressBound === "1") return;
+      el.dataset.longPressBound = "1";
+      el.addEventListener("pointerdown", beginWeatherLongPress);
+      el.addEventListener("pointerup", endWeatherLongPress);
+      el.addEventListener("pointercancel", endWeatherLongPress);
+      el.addEventListener("pointerleave", endWeatherLongPress);
+      el.addEventListener("contextmenu", event => {
+        event.preventDefault();
+        openWeatherForecastModal();
+      });
+    });
+  }
+
+  function renderWeatherForecastModal() {
+    const currentEl = document.getElementById("weatherForecastCurrent");
+    const listEl = document.getElementById("weatherForecastList");
+    const locationEl = document.getElementById("weatherForecastLocation");
+    if (!currentEl || !listEl) return;
+    locationEl.textContent = weatherForecastTimezone
+      ? `当前位置 · ${weatherForecastTimezone}`
+      : "当前位置 · Open-Meteo";
+    currentEl.textContent = `${weatherState.icon} 当前 ${weatherState.temp}，${weatherState.tip}`;
+    if (!weatherForecastDays.length) {
+      listEl.innerHTML = `<div style="font-size:12px;color:var(--text-sub);text-align:center;padding:18px 0;">${weatherRequestInFlight ? "正在获取 15 天天气，请稍候…" : "暂未获取到 15 天天气。请允许定位权限，或点击顶部天气重新刷新。"}</div>`;
+      return;
+    }
+    const weekdays = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+    const today = getTodayStr();
+    listEl.innerHTML = weatherForecastDays.map(item => {
+      const [y, m, d] = item.date.split("-").map(Number);
+      const dateObj = new Date(y, m - 1, d, 12);
+      const visual = getWeatherMeta(item.code, item.max);
+      return `
+        <div class="weather-forecast-row ${item.date === today ? "today" : ""}">
+          <div>
+            <div style="font-weight:800;">${item.date === today ? "今天" : weekdays[dateObj.getDay()]}</div>
+            <div style="font-size:9.5px;color:var(--text-sub);">${m}/${d}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:7px;">
+            <span style="font-size:18px;">${visual.icon}</span>
+            <span>${visual.label}${item.precip != null ? ` · 降水 ${item.precip}%` : ""}</span>
+          </div>
+          <span style="color:#C85A36;font-weight:800;text-align:right;">${Math.round(item.max)}°</span>
+          <span style="color:#5E7FA3;font-weight:700;text-align:right;">${Math.round(item.min)}°</span>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function openWeatherForecastModal() {
+    document.getElementById("weatherForecastModal").classList.add("show");
+    renderWeatherForecastModal();
+    if (!weatherForecastDays.length && !weatherRequestInFlight) {
+      fetchRealtimeWeather(false, renderWeatherForecastModal);
+    }
+  }
+
   function fetchRealtimeWeather(manualTrigger, onDone) {
+    if (weatherRequestInFlight) {
+      if (onDone) setTimeout(onDone, 120);
+      return;
+    }
     if (!navigator.geolocation) {
       applyWeatherFallback();
       if (onDone) onDone();
       return;
     }
+    weatherRequestInFlight = true;
+    const finish = () => {
+      weatherRequestInFlight = false;
+      renderWeatherForecastModal();
+      if (onDone) onDone();
+    };
     if (manualTrigger) {
       weatherState.temp = "定位中...";
       renderAll();
@@ -6508,7 +6916,9 @@
         try {
           const lat = pos.coords.latitude.toFixed(3);
           const lon = pos.coords.longitude.toFixed(3);
-          const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`;
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+            `&current_weather=true&forecast_days=15&timezone=auto` +
+            `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max`;
           const resp = await fetch(url);
           const data = await resp.json();
           const cw = data.current_weather;
@@ -6516,43 +6926,49 @@
             const code = cw.weathercode;
             const tempVal = Math.round(cw.temperature);
             const tempStr = `${tempVal}°C`;
-            let icon = "☀️";
+            const visual = getWeatherMeta(code, tempVal);
+            const icon = visual.icon;
             let tip = "今日晴朗好天气，适合搭配清爽时蔬与招牌小炒~";
             let umbrellaTip = "☀️ 今日天气晴好，阳光温柔，出门心情也会跟着明亮起来~";
             if (code >= 71 && code <= 86) {
-              icon = "❄️";
               tip = "外面下雪降温啦，今晚最适合围炉吃顿暖冬火锅！";
               umbrellaTip = "❄️ 屋外飘雪降温，出门记得戴好围巾手套，防滑保暖哦~";
             } else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95) {
-              icon = "🌧️";
               tip = "外面正在下雨，回家喝碗暖胃靓汤驱驱寒气吧~";
               umbrellaTip = "☔️ 今日有雨，出门包里千万别忘了带把晴雨伞，路滑慢行！";
             } else if (code >= 1 && code <= 48) {
-              icon = "⛅";
               tip = "微风多云好时光，快看看冰箱今天有什么好食材~";
               umbrellaTip = "⛅ 多云微风，早晚温差略大，随身带件薄外套更安心~";
             } else if (tempVal <= 10) {
-              icon = "🧥";
               tip = `气温 ${tempStr} 偏凉，记得多穿点，晚上吃点热乎炖菜~`;
               umbrellaTip = `🧥 当前气温 ${tempStr} 偏凉，出门多穿一件厚外套，别着凉啦~`;
             } else if (tempVal >= 30) {
-              icon = "🍹";
               tip = `气温 ${tempStr} 偏热，来杯手打香水柠檬茶解解暑吧~`;
               umbrellaTip = `🧴 当前气温 ${tempStr} 偏热，注意防晒补水，回家喝杯冰柠檬茶~`;
             }
             weatherState = { icon, temp: tempStr, tip, umbrellaTip };
+            weatherForecastTimezone = data.timezone || data.timezone_abbreviation || "";
+            const daily = data.daily || {};
+            weatherForecastDays = (daily.time || []).map((date, idx) => ({
+              date,
+              code: Number(daily.weather_code?.[idx] ?? 0),
+              max: Number(daily.temperature_2m_max?.[idx] ?? tempVal),
+              min: Number(daily.temperature_2m_min?.[idx] ?? tempVal),
+              precip: daily.precipitation_probability_max?.[idx] ?? null
+            }));
             renderAll();
+            renderWeatherForecastModal();
           } else {
             applyWeatherFallback();
           }
         } catch (e) {
           applyWeatherFallback();
         }
-        if (onDone) onDone();
+        finish();
       },
       () => {
         applyWeatherFallback();
-        if (onDone) onDone();
+        finish();
       },
       { timeout: 4500 }
     );
@@ -6634,7 +7050,7 @@
     const val = (document.getElementById("welcomeKitchenInput").value || "").trim();
     const codeVal = (document.getElementById("welcomeFamilyCodeInput").value || "").trim();
     if (!val) {
-      alert("先给你的小厨房输入一个名字吧~");
+      alert("先给你的生活馆输入一个名字吧~");
       return;
     }
     if (!codeVal) {
@@ -6721,6 +7137,8 @@
       dl: appState.dishLikes || {},
       ds: appState.dishSales || {},
       gp: appState.gameProfiles || {},
+      gr: (appState.gameRedemptions || []).slice(0, 30),
+      ce: (appState.familyCalendarEvents || []).slice(0, 80),
       od: (appState.orders || []).slice(0, 15),
       gl: (appState.groceryList || []).slice(0, 30),
       ms: (appState.messages || []).slice(0, 20)
@@ -6755,6 +7173,16 @@
         }
         if (data.gp && typeof data.gp === "object") {
           appState.gameProfiles = { ...(appState.gameProfiles || {}), ...data.gp };
+        }
+        if (Array.isArray(data.gr)) {
+          const rMap = new Map((appState.gameRedemptions || []).map(item => [item.id, item]));
+          data.gr.forEach(item => { if (!rMap.has(item.id)) rMap.set(item.id, item); });
+          appState.gameRedemptions = Array.from(rMap.values());
+        }
+        if (Array.isArray(data.ce)) {
+          const eMap = new Map((appState.familyCalendarEvents || []).map(item => [item.id, item]));
+          data.ce.forEach(item => { if (!eMap.has(item.id)) eMap.set(item.id, item); });
+          appState.familyCalendarEvents = Array.from(eMap.values());
         }
 
         // 按订单 id 合并订单与最新制作进度/评价
@@ -6854,10 +7282,10 @@
         return false;
       }
       appState.familyCode = cleanCode;
-      if (appState.kitchenName === "我的家庭小厨房") {
-        appState.kitchenName = `家庭小厨房(${cleanCode})`;
+      if (appState.kitchenName === "我的生活馆" || appState.kitchenName === "我的家庭小厨房") {
+        appState.kitchenName = `我的生活馆(${cleanCode})`;
       }
-      alert(`✅ 已凭家庭码【${cleanCode}】直接进入厨房，免去建店步骤！`);
+      alert(`✅ 已凭家庭码【${cleanCode}】直接进入生活馆，免去建店步骤！`);
       return true;
     }
   }
@@ -7206,7 +7634,7 @@
   const OPEN_MORNING_QUOTES = [
     "☀️ 晨光与灶火一起亮起来啦，今天想吃点什么尽管点单~",
     "🍳 锅铲已经擦亮预热好啦，大厨随时准备为你露一手！",
-    "🌻 欢迎光临自家小厨房，新鲜食材已备齐，按时吃饭才会元气满满哦~",
+    "🌻 欢迎光临自家生活馆，新鲜食材已备齐，按时吃饭才会元气满满哦~",
     "✨ 烟火气重新上线！不管是家常小炒还是暖胃靓汤，随时为你开火~",
     "💛 新的一餐开始啦，好好犒劳一下努力生活的自己和家人吧~"
   ];
@@ -7230,7 +7658,7 @@
   function setShopOpen(targetOpen) {
     if (appState.isOpen === targetOpen) return;
     if (!targetOpen) {
-      if (!confirm("确定要将小厨房切换为【已打烊】吗？切换后夜幕星空与流星将缓缓亮起。")) return;
+      if (!confirm("确定要将生活馆切换为【已打烊】吗？切换后夜幕星空与流星将缓缓亮起。")) return;
       document.getElementById("openMorningBanner")?.classList.remove("show");
       refreshClosedNightQuote();
     } else {
@@ -7251,7 +7679,7 @@
 
   function openSpecModal(dishId) {
     if (!appState.isOpen) {
-      alert("小厨房当前已打烊休息啦~ 点击右上角“已打烊休息”即可恢复营业接单。");
+      alert("生活馆当前已打烊休息啦~ 点击右上角“已打烊休息”即可恢复营业接单。");
       return;
     }
     selectedDishForModal = appState.dishes.find(d => d.id === dishId);
@@ -7524,7 +7952,7 @@
 
   function submitOrder() {
     if (!appState.isOpen) {
-      alert("小厨房当前已打烊休息啦~");
+      alert("生活馆当前已打烊休息啦~");
       return;
     }
     if (appState.cart.length === 0) {
@@ -7562,6 +7990,7 @@
     appState.cart = [];
     selectedDateStr = todayStr;
     closeModal("drawerModal");
+    completeDailyTask("order");
     const newOrderId = appState.orders[0].id;
     saveState();
     switchTab("orders");
@@ -8020,6 +8449,41 @@
         </div>
       `).join("");
     }
+
+    const rewardList = document.getElementById("gameRewardList");
+    if (rewardList) {
+      const rewards = (runtimeConfig.rewardCatalog || []).filter(item => item.enabled);
+      rewardList.innerHTML = rewards.map(item => {
+        const canRedeem = profile.points >= item.cost;
+        return `
+          <div class="game-task-row">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+              <span style="font-size:18px;flex-shrink:0;">${escapeHTML(item.icon)}</span>
+              <div style="min-width:0;">
+                <div style="font-size:12px;font-weight:700;">${escapeHTML(item.title)}</div>
+                <div style="font-size:10.5px;color:var(--text-sub);margin-top:1px;">${escapeHTML(item.desc)}</div>
+              </div>
+            </div>
+            <button type="button" class="mini-edit-btn" style="padding:4px 8px;flex-shrink:0;${canRedeem ? "" : "opacity:.45;"}" ${canRedeem ? "" : "disabled"} onclick="redeemGameReward('${item.id}')">${item.cost} 币</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    const statusList = document.getElementById("gameRedemptionStatusList");
+    if (statusList) {
+      const recent = (appState.gameRedemptions || [])
+        .filter(item => item.member === currentRole || isCurrentChef())
+        .slice(0, 6);
+      statusList.innerHTML = recent.length === 0 ? "" : recent.map(item => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 7px;margin-top:4px;background:rgba(255,255,255,0.58);border-radius:8px;font-size:10.5px;">
+          <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${renderMemberAvatar(item.member, 17)} <strong>${escapeHTML(item.member)}</strong> · ${escapeHTML(item.title)}</span>
+          ${item.status === "pending" && isCurrentChef()
+            ? `<button type="button" class="mini-edit-btn" style="flex-shrink:0;" onclick="confirmGameRedemption('${item.id}')">确认安排</button>`
+            : `<span style="flex-shrink:0;color:${item.status === "pending" ? "#B37A45" : "#2E7D32"};font-weight:700;">${item.status === "pending" ? "待大厨确认" : "已安排"}</span>`}
+        </div>
+      `).join("");
+    }
   }
 
   function openDailyGameplayModal() {
@@ -8029,6 +8493,44 @@
     }
     renderDailyGameplay();
     document.getElementById("dailyGameplayModal").classList.add("show");
+  }
+
+  function redeemGameReward(rewardId) {
+    const reward = (runtimeConfig.rewardCatalog || []).find(item => item.id === rewardId && item.enabled);
+    if (!reward) return;
+    const profile = ensureGameProfile();
+    if (profile.points < reward.cost) {
+      showGameToast("生活币还不够，再做几个今日任务吧～");
+      return;
+    }
+    if (!confirm(`确定用 ${reward.cost} 生活币兑换「${reward.title}」吗？`)) return;
+    profile.points -= reward.cost;
+    profile.lastUpdated = new Date().toISOString();
+    if (!Array.isArray(appState.gameRedemptions)) appState.gameRedemptions = [];
+    appState.gameRedemptions.unshift({
+      id: "redeem_" + Date.now(),
+      member: currentRole,
+      rewardId: reward.id,
+      title: reward.title,
+      icon: reward.icon,
+      cost: reward.cost,
+      status: "pending",
+      createdAt: new Date().toISOString()
+    });
+    appState.gameRedemptions = appState.gameRedemptions.slice(0, 80);
+    showGameToast(`已兑换「${reward.title}」，等待大厨确认`);
+    saveState();
+  }
+
+  function confirmGameRedemption(redemptionId) {
+    if (!isCurrentChef()) return;
+    const redemption = (appState.gameRedemptions || []).find(item => item.id === redemptionId);
+    if (!redemption || redemption.status !== "pending") return;
+    redemption.status = "confirmed";
+    redemption.confirmedBy = currentRole;
+    redemption.confirmedAt = new Date().toISOString();
+    showGameToast(`已确认安排「${redemption.title}」`);
+    saveState();
   }
 
   // =========================================================================
@@ -8157,7 +8659,7 @@
 
   function addWheelResultToCart() {
     if (!appState.isOpen) {
-      alert("小厨房当前已打烊休息啦~ 请先切换为接单中再加入点餐篮。");
+      alert("生活馆当前已打烊休息啦~ 请先切换为接单中再加入点餐篮。");
       return;
     }
     if (lastWheelCombo.length === 0) return;
@@ -8987,7 +9489,7 @@
 
     currentReceiptDataUrl = canvas.toDataURL("image/png");
     const box = document.getElementById("receiptImagePreviewBox");
-    box.innerHTML = `<img src="${currentReceiptDataUrl}" alt="家庭小厨房点餐单" />`;
+    box.innerHTML = `<img src="${currentReceiptDataUrl}" alt="文人与猫DIY生活馆点餐单" />`;
   }
 
   function downloadOrShareReceiptImage() {
@@ -9096,7 +9598,7 @@
       const entered = (document.getElementById("payPasswordInput").value || "").trim();
       const expectedCode = (appState.familyCode || "").trim();
       if (!expectedCode) {
-        alert("当前厨房尚未设置家庭码，请先点击顶部厨房名设置家庭码~");
+        alert("当前生活馆尚未设置家庭码，请先点击顶部生活馆名称设置家庭码~");
         return;
       }
       if (entered !== expectedCode) {
@@ -9141,7 +9643,7 @@
   // 点餐篮触发结账支付
   function triggerMenuOrderCheckout(rawTotal, discount, finalTotal) {
     if (!appState.isOpen) {
-      alert("小厨房当前已打烊休息啦~");
+      alert("生活馆当前已打烊休息啦~");
       return;
     }
     if (appState.cart.length === 0) return;
