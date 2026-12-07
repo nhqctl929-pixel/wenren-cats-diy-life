@@ -1045,6 +1045,18 @@
       border-color: #E9BE7A;
       background: #FFF9ED;
     }
+    .cal-cell.selected.holiday,
+    .cal-cell.selected.workday {
+      background: #B9573C;
+      border-color: #9E422D;
+      color: #FFF;
+    }
+    .cal-cell.selected.holiday .cal-lunar,
+    .cal-cell.selected.workday .cal-lunar,
+    .cal-cell.selected.holiday .cal-day-label,
+    .cal-cell.selected.workday .cal-day-label {
+      color: #FFFDF8 !important;
+    }
     .cal-cell.family-event {
       box-shadow: inset 0 -3px 0 #D58BA5;
     }
@@ -3189,7 +3201,7 @@
 
     <div id="welcome-create-pane">
       <div style="font-size:12px;color:var(--text-sub);margin-bottom:4px;">生活馆名称：</div>
-      <input type="text" id="welcomeKitchenInput" class="input-box" placeholder="例如：林家私房小馆 / 暖暖深夜食堂" maxlength="18" oninput="updateKitchenAvatarPreview()" />
+      <input type="text" id="welcomeKitchenInput" class="input-box" placeholder="例如：崽崽跑跑生活馆 / 文人与猫生活馆" maxlength="18" oninput="updateKitchenAvatarPreview()" />
 
       <div class="avatar-edit-row">
         <span id="welcomeKitchenAvatarPreview"></span>
@@ -3206,9 +3218,10 @@
       <input type="text" id="welcomeFamilyCodeInput" class="input-box" placeholder="请自己输入专属家庭码，例如：LIN0520" maxlength="14" />
       <div style="font-size:11.5px;color:var(--text-sub);margin-top:8px;">灵感快捷选：</div>
       <div class="chip-group" style="margin-top:5px;">
-        <div class="chip" onclick="setWelcomePreset('林大厨的生活馆')">林大厨的生活馆</div>
-        <div class="chip" onclick="setWelcomePreset('今天吃点啥小馆')">今天吃点啥小馆</div>
-        <div class="chip" onclick="setWelcomePreset('幸福一家人食堂')">幸福一家人食堂</div>
+        <div class="chip" onclick="setWelcomePreset('崽崽跑跑生活馆')">崽崽跑跑生活馆</div>
+        <div class="chip" onclick="setWelcomePreset('跑跑生活馆')">跑跑生活馆</div>
+        <div class="chip" onclick="setWelcomePreset('崽崽生活馆')">崽崽生活馆</div>
+        <div class="chip" onclick="setWelcomePreset('文人与猫生活馆')">文人与猫生活馆</div>
       </div>
       <button class="cart-submit" style="width:100%;padding:11px;font-size:14.5px;margin-top:4px;" onclick="saveWelcomeKitchenName()">保存并进入生活馆</button>
       <button type="button" class="cal-nav-btn" style="width:100%;padding:9px;margin-top:9px;color:#B33A2F;border-color:#E7C2BC;font-size:11.5px;" onclick="clearCurrentUserDataAndRestart()">清除此用户的本机数据并重新开始</button>
