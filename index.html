@@ -2802,15 +2802,6 @@
     </div>
   </div>
 
-  <!-- 新版本提醒：由云端运行配置触发 -->
-  <div class="app-update-banner" id="appUpdateBanner">
-    <div style="min-width:0;flex:1;">
-      <div style="font-size:12px;font-weight:800;color:#9A4D1C;">✨ 文人与猫有新玩法上线啦</div>
-      <div id="appUpdateMessage" style="font-size:11px;color:#7A5A43;margin-top:2px;">点击更新后即可使用新版，家庭数据不会丢失。</div>
-    </div>
-    <button type="button" class="cart-submit" style="padding:6px 10px;font-size:11px;" onclick="applyAppUpdate()">立即更新</button>
-  </div>
-
   <!-- 缓慢暗光 + 星空流星打烊氛围条（每次打烊随机一句晚安提示词） -->
   <div class="closed-ambient-banner" id="closedAmbientBanner">
     <div style="flex:1;min-width:0;padding-right:8px;">
@@ -2939,6 +2930,13 @@
 
   <!-- 页面 4：收银台与消费日历预算 -->
   <div class="tab-page" id="page-cashier">
+    <div class="app-update-banner" id="appUpdateBanner">
+      <div style="min-width:0;flex:1;">
+        <div style="font-size:12px;font-weight:800;color:#9A4D1C;">✨ 文人与猫有新版本啦</div>
+        <div id="appUpdateMessage" style="font-size:11px;color:#7A5A43;margin-top:2px;">点击更新后即可使用新版，家庭数据不会丢失。</div>
+      </div>
+      <button type="button" class="cart-submit" style="padding:6px 10px;font-size:11px;" onclick="applyAppUpdate()">立即更新</button>
+    </div>
     <div class="budget-hero">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div>
@@ -3008,7 +3006,6 @@
             <div id="almanacJi" style="font-size:10.5px;line-height:1.45;color:#6F403B;margin-top:2px;">—</div>
           </div>
         </div>
-        <div id="almanacPlainSummary" style="font-size:10.5px;line-height:1.5;color:#6F5A48;margin-top:7px;padding:7px 8px;border-radius:9px;background:rgba(255,255,255,0.5);"></div>
         <button type="button" class="mini-edit-btn" style="margin-top:6px;" onclick="openAlmanacGlossary()">查看黄历术语词典</button>
         <div id="familyEventsOnDate" style="font-size:10.5px;color:#9A5A74;margin-top:7px;line-height:1.45;"></div>
         <div style="font-size:9.5px;color:#A18B78;margin-top:6px;">农历与宜忌为传统民俗文化参考</div>
@@ -3186,6 +3183,7 @@
     <span>制作进度</span>
   </button>
   <button class="nav-item" id="nav-cashier" onclick="switchTab('cashier')">
+    <span class="nav-red-dot" id="versionNavRedDot"></span>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><line x1="3" y1="10" x2="21" y2="10"/><circle cx="16" cy="14.5" r="1.2" fill="currentColor"/></svg>
     <span>收银台账本</span>
   </button>
@@ -4002,7 +4000,24 @@
       </div>
     </div>
     <div style="font-size:11px;color:var(--text-sub);margin-bottom:4px;">我的生日</div>
-    <input type="date" id="horoscopeBirthdayInput" class="input-box" onchange="updateHoroscopeBirthdayPreview()" />
+    <div class="chip-group" style="margin-bottom:8px;">
+      <div class="chip selected" id="birthdayTypeSolar" onclick="setBirthdayInputType('solar')">公历生日</div>
+      <div class="chip" id="birthdayTypeLunar" onclick="setBirthdayInputType('lunar')">农历生日</div>
+    </div>
+    <div id="solarBirthdayPanel">
+      <input type="date" id="horoscopeBirthdayInput" class="input-box" onchange="updateHoroscopeBirthdayPreview()" />
+    </div>
+    <div id="lunarBirthdayPanel" style="display:none;">
+      <div style="display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:6px;">
+        <select id="horoscopeLunarYear" class="select-box" onchange="updateHoroscopeBirthdayPreview()"></select>
+        <select id="horoscopeLunarMonth" class="select-box" onchange="updateHoroscopeBirthdayPreview()"></select>
+        <select id="horoscopeLunarDay" class="select-box" onchange="updateHoroscopeBirthdayPreview()"></select>
+      </div>
+      <label style="display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--text-sub);margin-top:5px;">
+        <input type="checkbox" id="horoscopeLunarLeap" onchange="updateHoroscopeBirthdayPreview()" />
+        闰月生日
+      </label>
+    </div>
     <div id="horoscopeBirthdayPreview" style="font-size:11.5px;color:var(--primary);font-weight:700;min-height:20px;margin-top:7px;"></div>
     <div id="horoscopeBirthdayMembers" style="margin-top:10px;"></div>
     <div style="display:flex;gap:8px;margin-top:13px;">
@@ -4674,11 +4689,13 @@
 
   function renderRuntimeUpdateBanner() {
     const banner = document.getElementById("appUpdateBanner");
+    const versionDot = document.getElementById("versionNavRedDot");
     if (!banner) return;
     const hasUpdate = runtimeConfig.features.updateNotice !== false &&
       runtimeConfig.appVersion &&
       runtimeConfig.appVersion !== APP_BUILD_VERSION;
-    banner.classList.toggle("show", hasUpdate);
+    banner.classList.toggle("show", hasUpdate && currentTab === "cashier");
+    if (versionDot) versionDot.style.display = hasUpdate ? "block" : "none";
     const messageEl = document.getElementById("appUpdateMessage");
     if (messageEl && hasUpdate) {
       messageEl.textContent = runtimeConfig.updateMessage ||
@@ -6614,19 +6631,76 @@
     return ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"][new Date(year, month - 1, day).getDay()];
   }
 
+  function normalizeBirthdayRecord(value) {
+    if (!value) return null;
+    if (typeof value === "string") {
+      return { type: "solar", solarDate: value };
+    }
+    if (value.type === "lunar") {
+      return {
+        type: "lunar",
+        year: Math.max(1900, Math.min(new Date().getFullYear(), Number(value.year) || 1990)),
+        month: Math.max(1, Math.min(12, Number(value.month) || 1)),
+        day: Math.max(1, Math.min(30, Number(value.day) || 1)),
+        isLeap: !!value.isLeap
+      };
+    }
+    if (value.solarDate) return { type: "solar", solarDate: value.solarDate };
+    return null;
+  }
+
+  function birthdayRecordToSolarDate(record) {
+    const normalized = normalizeBirthdayRecord(record);
+    if (!normalized) return "";
+    if (normalized.type === "solar") return normalized.solarDate;
+    try {
+      if (!window.Lunar || typeof window.Lunar.fromYmd !== "function") return "";
+      return window.Lunar.fromYmd(
+        normalized.year,
+        normalized.isLeap ? -normalized.month : normalized.month,
+        normalized.day
+      ).getSolar().toYmd();
+    } catch (error) {
+      return "";
+    }
+  }
+
+  function getBirthdayDisplayText(record) {
+    const normalized = normalizeBirthdayRecord(record);
+    if (!normalized) return "";
+    if (normalized.type === "solar") return `公历 ${normalized.solarDate}`;
+    const monthNames = ["正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "冬", "腊"];
+    const dayNames = ["初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十", "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十", "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十"];
+    return `农历 ${normalized.year}年${normalized.isLeap ? "闰" : ""}${monthNames[normalized.month - 1]}月${dayNames[normalized.day - 1]}`;
+  }
+
+  function getZodiacSignForBirthday(record) {
+    return getZodiacSign(birthdayRecordToSolarDate(record));
+  }
+
   function getFamilyEventsForDate(dateKey) {
     const events = (appState.familyCalendarEvents || []).filter(item => item.date === dateKey);
     const [, month, day] = String(dateKey).split("-").map(Number);
+    let selectedLunar = null;
+    try {
+      selectedLunar = window.Solar?.fromYmd(Number(dateKey.slice(0, 4)), month, day).getLunar();
+    } catch (error) {}
     (appState.members || []).forEach(member => {
-      const birthday = appState.memberBirthdays?.[member.name];
+      const birthday = normalizeBirthdayRecord(appState.memberBirthdays?.[member.name]);
       if (!birthday) return;
-      const [, birthMonth, birthDay] = birthday.split("-").map(Number);
-      if (birthMonth === month && birthDay === day) {
+      let isBirthday = false;
+      if (birthday.type === "solar") {
+        const [, birthMonth, birthDay] = birthday.solarDate.split("-").map(Number);
+        isBirthday = birthMonth === month && birthDay === day;
+      } else if (selectedLunar) {
+        isBirthday = Math.abs(selectedLunar.getMonth()) === birthday.month && selectedLunar.getDay() === birthday.day;
+      }
+      if (isBirthday) {
         events.push({
           id: `birthday_${member.id || member.name}_${dateKey}`,
           date: dateKey,
           title: `${member.name}生日`,
-          type: "生日",
+          type: birthday.type === "lunar" ? "农历生日" : "公历生日",
           by: member.name,
           isBirthday: true
         });
@@ -6706,8 +6780,8 @@
     const box = document.getElementById("horoscopeContent");
     if (!box) return;
     const members = (appState.members || []).map(member => {
-      const birthday = appState.memberBirthdays?.[member.name] || "";
-      const sign = birthday ? getZodiacSign(birthday) : null;
+      const birthday = normalizeBirthdayRecord(appState.memberBirthdays?.[member.name]);
+      const sign = birthday ? getZodiacSignForBirthday(birthday) : null;
       return { member, birthday, sign, horoscope: sign ? getDailyHoroscope(sign, dateKey) : null };
     });
     if (!members.some(item => item.sign)) {
@@ -6739,10 +6813,10 @@
   }
 
   function updateHoroscopeBirthdayPreview() {
-    const value = document.getElementById("horoscopeBirthdayInput").value;
-    const sign = getZodiacSign(value);
+    const record = readBirthdayFromForm();
+    const sign = record ? getZodiacSignForBirthday(record) : null;
     document.getElementById("horoscopeBirthdayPreview").textContent = sign
-      ? `${sign.symbol} ${sign.name} · ${sign.element} · 幸运菜示例：${sign.dish}`
+      ? `${getBirthdayDisplayText(record)} · ${sign.symbol} ${sign.name} · 幸运菜示例：${sign.dish}`
       : "请选择生日";
   }
 
@@ -6750,31 +6824,98 @@
     const box = document.getElementById("horoscopeBirthdayMembers");
     if (!box) return;
     box.innerHTML = (appState.members || []).map(member => {
-      const birthday = appState.memberBirthdays?.[member.name] || "";
-      const sign = birthday ? getZodiacSign(birthday) : null;
+      const birthday = normalizeBirthdayRecord(appState.memberBirthdays?.[member.name]);
+      const sign = birthday ? getZodiacSignForBirthday(birthday) : null;
       return `
         <div class="game-task-row">
           <span>${renderMemberAvatar(member.name, 20)} <strong>${escapeHTML(member.name)}</strong></span>
-          <span style="font-size:10.5px;color:var(--text-sub);">${birthday ? `${birthday} · ${sign?.name || ""}` : "未设置"}</span>
+          <span style="font-size:10.5px;color:var(--text-sub);">${birthday ? `${getBirthdayDisplayText(birthday)} · ${sign?.name || ""}` : "未设置"}</span>
         </div>
       `;
     }).join("");
   }
 
+  let birthdayInputType = "solar";
+
+  function setBirthdayInputType(type, record = null) {
+    birthdayInputType = type === "lunar" ? "lunar" : "solar";
+    document.getElementById("birthdayTypeSolar").classList.toggle("selected", birthdayInputType === "solar");
+    document.getElementById("birthdayTypeLunar").classList.toggle("selected", birthdayInputType === "lunar");
+    document.getElementById("solarBirthdayPanel").style.display = birthdayInputType === "solar" ? "block" : "none";
+    document.getElementById("lunarBirthdayPanel").style.display = birthdayInputType === "lunar" ? "block" : "none";
+    if (record) {
+      const normalized = normalizeBirthdayRecord(record);
+      if (normalized?.type === "lunar") {
+        document.getElementById("horoscopeLunarYear").value = String(normalized.year);
+        document.getElementById("horoscopeLunarMonth").value = String(normalized.month);
+        document.getElementById("horoscopeLunarDay").value = String(normalized.day);
+        document.getElementById("horoscopeLunarLeap").checked = normalized.isLeap;
+      }
+    }
+    updateHoroscopeBirthdayPreview();
+  }
+
+  function initializeBirthdaySelectors() {
+    const yearEl = document.getElementById("horoscopeLunarYear");
+    const monthEl = document.getElementById("horoscopeLunarMonth");
+    const dayEl = document.getElementById("horoscopeLunarDay");
+    if (yearEl.options.length === 0) {
+      const currentYear = new Date().getFullYear();
+      for (let year = currentYear; year >= 1930; year--) {
+        yearEl.innerHTML += `<option value="${year}">${year}年</option>`;
+      }
+    }
+    if (monthEl.options.length === 0) {
+      ["正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "冬", "腊"].forEach((name, idx) => {
+        monthEl.innerHTML += `<option value="${idx + 1}">${name}月</option>`;
+      });
+    }
+    if (dayEl.options.length === 0) {
+      const dayNames = ["初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十", "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十", "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十"];
+      dayNames.forEach((name, idx) => {
+        dayEl.innerHTML += `<option value="${idx + 1}">${name}</option>`;
+      });
+    }
+  }
+
+  function readBirthdayFromForm() {
+    if (birthdayInputType === "lunar") {
+      return {
+        type: "lunar",
+        year: Number(document.getElementById("horoscopeLunarYear").value),
+        month: Number(document.getElementById("horoscopeLunarMonth").value),
+        day: Number(document.getElementById("horoscopeLunarDay").value),
+        isLeap: document.getElementById("horoscopeLunarLeap").checked
+      };
+    }
+    const solarDate = document.getElementById("horoscopeBirthdayInput").value;
+    return solarDate ? { type: "solar", solarDate } : null;
+  }
+
   function openHoroscopeProfileModal() {
+    initializeBirthdaySelectors();
     document.getElementById("horoscopeProfileAvatar").innerHTML = renderMemberAvatar(currentRole, 24);
     document.getElementById("horoscopeProfileName").textContent = currentRole;
-    document.getElementById("horoscopeBirthdayInput").value = appState.memberBirthdays?.[currentRole] || "";
-    updateHoroscopeBirthdayPreview();
+    const record = normalizeBirthdayRecord(appState.memberBirthdays?.[currentRole]);
+    document.getElementById("horoscopeBirthdayInput").value =
+      record?.type === "solar" ? record.solarDate : "";
+    setBirthdayInputType(record?.type === "lunar" ? "lunar" : "solar", record);
     renderHoroscopeBirthdayMembers();
     document.getElementById("horoscopeProfileModal").classList.add("show");
   }
 
   function saveMyHoroscopeBirthday() {
-    const birthday = document.getElementById("horoscopeBirthdayInput").value;
-    if (!birthday) {
+    const birthday = readBirthdayFromForm();
+    if (!birthday || (birthday.type === "solar" && !birthday.solarDate)) {
       alert("请先选择生日～");
       return;
+    }
+    if (birthday.type === "lunar") {
+      const solar = birthdayRecordToSolarDate(birthday);
+      if (!solar) {
+        alert("这个农历日期无法转换，请检查闰月和日期是否正确～");
+        return;
+      }
     }
     if (!appState.memberBirthdays || typeof appState.memberBirthdays !== "object") appState.memberBirthdays = {};
     appState.memberBirthdays[currentRole] = birthday;
@@ -6846,18 +6987,13 @@
       : `<span style="font-size:10px;color:var(--text-sub);">今日无传统节日标记</span>`;
     const buildTermChips = (terms, tone) => terms.length
       ? terms.map(term => `
-          <button type="button" class="mini-edit-btn" style="margin:2px 2px 0 0;padding:2px 5px;font-size:10px;color:${tone};" onclick="showAlmanacTerm('${term.replace(/'/g, "\\'")}')">
-            ${escapeHTML(term)} · ${escapeHTML(ALMANAC_GLOSSARY[term] || "传统事项")}
+          <button type="button" class="mini-edit-btn" style="margin:2px 2px 0 0;padding:2px 7px;font-size:10px;color:${tone};" onclick="showAlmanacTerm('${term.replace(/'/g, "\\'")}')">
+            ${escapeHTML(term)}
           </button>
         `).join("")
       : `<span style="font-size:10px;color:var(--text-sub);">无特别事项</span>`;
     document.getElementById("almanacYi").innerHTML = buildTermChips(selectedMeta.yi, "#2E7D32");
     document.getElementById("almanacJi").innerHTML = buildTermChips(selectedMeta.ji, "#B03A2E");
-    const yiPlain = selectedMeta.yi.slice(0, 4).map(term => ALMANAC_GLOSSARY[term] || term).join("；");
-    const jiPlain = selectedMeta.ji.slice(0, 4).map(term => ALMANAC_GLOSSARY[term] || term).join("；");
-    document.getElementById("almanacPlainSummary").innerHTML =
-      `<strong style="color:#2E7D32;">生活版宜事：</strong>${escapeHTML(yiPlain || "日常事务可正常安排")}<br>` +
-      `<strong style="color:#B03A2E;">生活版忌事：</strong>${escapeHTML(jiPlain || "没有特别禁忌")}`;
     document.getElementById("familyEventsOnDate").innerHTML = selectedFamilyEvents.length
       ? selectedFamilyEvents.map(item => `
           <div style="display:flex;justify-content:space-between;gap:6px;align-items:center;margin-top:2px;">
