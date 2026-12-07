@@ -548,18 +548,27 @@
     /* 实时制作中横幅 */
     .live-order-banner {
       margin: 8px 12px 0;
-      background: linear-gradient(90deg, #FFF3E0, #FFE0B2);
-      border: 1px solid #FFCC80;
-      border-radius: 12px;
-      padding: 9px 12px;
+      background:
+        linear-gradient(135deg, rgba(255,248,238,0.94), rgba(255,226,188,0.88));
+      border: 1px solid rgba(239,177,105,0.62);
+      border-radius: 14px;
+      padding: 10px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       cursor: pointer;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.86),
+        0 8px 20px rgba(164,101,48,0.11);
+      backdrop-filter: blur(15px) saturate(1.12);
+      -webkit-backdrop-filter: blur(15px) saturate(1.12);
     }
     .live-order-banner.done {
-      background: linear-gradient(90deg, #E8F5E9, #C8E6C9);
-      border-color: #A5D6A7;
+      background: linear-gradient(135deg, rgba(239,249,241,0.96), rgba(199,235,205,0.9));
+      border-color: rgba(97,168,111,0.52);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.82),
+        0 8px 20px rgba(58,124,72,0.1);
     }
 
     /* 主体页面 */
@@ -576,18 +585,19 @@
       overflow: hidden;
     }
     .cat-sidebar {
-      width: 83px;
+      width: 98px;
       height: 100%;
       flex: 0 0 auto;
-      background: rgba(243,237,228,0.62);
-      border-right: 1px solid var(--border-soft);
+      background:
+        linear-gradient(180deg, rgba(251,247,241,0.8), rgba(237,227,214,0.62));
+      border-right: 1px solid rgba(255,255,255,0.66);
       overflow-x: hidden;
       overflow-y: auto;
-      padding: 6px 0 104px;
+      padding: 9px 7px 112px;
       display: flex;
       flex-direction: column;
       align-items: stretch;
-      gap: 2px;
+      gap: 7px;
       scrollbar-width: none;
       -webkit-overflow-scrolling: touch;
     }
@@ -595,27 +605,86 @@
       display: none;
     }
     .cat-item {
+      position: relative;
       width: 100%;
       flex: 0 0 auto;
-      padding: 12px 7px;
-      font-size: 11.5px;
+      min-height: 49px;
+      padding: 7px 4px 6px;
+      font-size: 11px;
       color: var(--text-sub);
       text-align: center;
       cursor: pointer;
-      border: none;
-      border-left: 3px solid transparent;
-      border-radius: 0;
-      line-height: 1.35;
-      background: transparent;
+      border: 1px solid rgba(255,255,255,0.66);
+      border-radius: 13px;
+      line-height: 1.22;
+      background: rgba(255,255,255,0.5);
       white-space: normal;
-      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      overflow: hidden;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.8),
+        0 3px 9px rgba(90,67,48,0.045);
+      transition:
+        transform 0.18s ease,
+        background 0.18s ease,
+        color 0.18s ease,
+        border-color 0.18s ease,
+        box-shadow 0.18s ease;
+    }
+    .cat-item::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 50%;
+      width: 3px;
+      height: 0;
+      border-radius: 99px 0 0 99px;
+      background: rgba(255,255,255,0.86);
+      transform: translateY(-50%);
+      transition: height 0.2s ease, opacity 0.2s ease;
+      opacity: 0;
+    }
+    .cat-glyph {
+      width: 23px;
+      height: 23px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #A66335;
+      background: rgba(235,214,193,0.72);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.78);
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .cat-label {
+      display: block;
+      max-width: 100%;
+      font-weight: 650;
     }
     .cat-item.active {
-      background: rgba(255,255,255,0.72);
-      color: var(--primary);
-      font-weight: 700;
-      border-left-color: var(--primary);
-      box-shadow: none;
+      background: linear-gradient(145deg, #D97D3D 0%, #BC5B2B 100%);
+      color: #FFFDF9;
+      font-weight: 800;
+      border-color: rgba(255,255,255,0.58);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.26),
+        0 7px 16px rgba(162,76,31,0.24);
+      transform: translateX(1px);
+    }
+    .cat-item.active::after {
+      height: 52%;
+      opacity: 1;
+    }
+    .cat-item.active .cat-glyph {
+      color: #FFFDF9;
+      background: rgba(255,255,255,0.2);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22);
     }
     .catalog-main {
       flex: 1;
@@ -631,30 +700,56 @@
       align-items: center;
       gap: 6px;
       overflow-x: auto;
-      padding: 8px 11px 7px;
-      background: rgba(255,255,255,0.3);
-      border-bottom: 1px solid var(--border-soft);
+      padding: 9px 11px 8px;
+      background: rgba(255,255,255,0.34);
+      border-bottom: 1px solid rgba(255,255,255,0.68);
+      box-shadow: inset 0 -1px 0 rgba(214,193,171,0.2);
       scrollbar-width: none;
       -webkit-overflow-scrolling: touch;
     }
     .subcat-strip::-webkit-scrollbar { display: none; }
     .subcat-chip {
       flex: 0 0 auto;
-      border: 1px solid rgba(207,182,157,0.56);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid rgba(214,196,176,0.62);
       border-radius: 999px;
       background: rgba(255,255,255,0.72);
       color: var(--text-sub);
-      padding: 5px 10px;
+      padding: 6px 11px;
       font-size: 11px;
       line-height: 1.1;
       white-space: nowrap;
       cursor: pointer;
+      font-weight: 600;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.82),
+        0 3px 9px rgba(93,72,55,0.055);
+      transition: transform .16s ease, background .16s ease, color .16s ease, box-shadow .16s ease;
+    }
+    .subcat-chip::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(168,127,91,0.54);
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.66);
+      transition: background .16s ease, box-shadow .16s ease;
     }
     .subcat-chip.active {
-      background: var(--primary-light);
-      border-color: var(--primary);
-      color: var(--primary);
+      background: linear-gradient(135deg, #E28A48 0%, #C8672E 100%);
+      border-color: rgba(255,255,255,0.62);
+      color: #FFFDF9;
       font-weight: 800;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.22),
+        0 5px 13px rgba(183,88,35,0.2);
+      transform: translateY(-1px);
+    }
+    .subcat-chip.active::before {
+      background: #FFF7EB;
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.18);
     }
     .item-list {
       flex: 1;
@@ -826,6 +921,10 @@
       justify-content: space-between;
       margin-top: 8px;
     }
+    .food-bottom .btn-spec {
+      min-width: 58px;
+      white-space: nowrap;
+    }
     .price-text {
       font-size: 15px;
       font-weight: 700;
@@ -859,14 +958,18 @@
       color: #FFF;
     }
     .btn-spec {
-      background: var(--primary);
+      background: linear-gradient(135deg, #DD813F 0%, #BD5928 100%);
       color: #FFF;
-      border: none;
+      border: 1px solid rgba(255,255,255,0.24);
       border-radius: 99px;
       padding: 4px 11px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.22),
+        0 5px 13px rgba(160,82,32,0.18);
+      transition: transform .16s ease, box-shadow .16s ease, opacity .16s ease;
     }
     .btn-spec:disabled {
       background: #BDBDBD;
@@ -893,7 +996,7 @@
       cursor: pointer;
     }
     .cart-submit {
-      background: var(--primary);
+      background: linear-gradient(135deg, var(--primary), #C96529);
       color: #FFF;
       border: none;
       border-radius: 99px;
@@ -902,6 +1005,22 @@
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(160,82,32,0.19);
+      transition: transform .16s ease, box-shadow .16s ease, opacity .16s ease;
+    }
+    .btn-spec:active,
+    .cart-submit:active,
+    .subcat-chip:active,
+    .cat-item:active {
+      transform: scale(0.96);
+    }
+    .btn-spec:focus-visible,
+    .cart-submit:focus-visible,
+    .subcat-chip:focus-visible,
+    .cat-item:focus-visible,
+    .order-action-btn:focus-visible {
+      outline: 2px solid rgba(185,91,41,0.58);
+      outline-offset: 2px;
     }
 
     /* 底部主导航 */
@@ -951,6 +1070,144 @@
       padding: 14px;
       margin: 10px 12px;
     }
+    .order-status-strip {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 11px 9px;
+      margin-bottom: 10px;
+      border: 1px solid rgba(255,255,255,0.72);
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(255,247,237,0.92), rgba(250,236,219,0.72));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.82);
+    }
+    .order-status-strip.status-cooking {
+      background: linear-gradient(135deg, rgba(255,243,229,0.96), rgba(255,219,177,0.7));
+    }
+    .order-status-strip.status-done {
+      background: linear-gradient(135deg, rgba(238,249,242,0.96), rgba(199,235,207,0.72));
+    }
+    .order-status-icon {
+      width: 30px;
+      height: 30px;
+      flex: 0 0 auto;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      color: #9B5227;
+      background: rgba(255,255,255,0.68);
+      box-shadow: 0 3px 9px rgba(96,67,44,0.08);
+    }
+    .status-done .order-status-icon {
+      color: #2E7D32;
+    }
+    .order-status-copy {
+      flex: 1;
+      min-width: 0;
+    }
+    .order-status-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #8B4820;
+    }
+    .status-done .order-status-label {
+      color: #286C34;
+    }
+    .order-status-meta {
+      margin-top: 2px;
+      font-size: 10.5px;
+      color: var(--text-sub);
+    }
+    .order-progress {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin: 8px 0 11px;
+    }
+    .order-progress-step {
+      position: relative;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 600;
+      color: #A79688;
+    }
+    .order-progress-step::before {
+      content: "";
+      display: block;
+      width: 8px;
+      height: 8px;
+      margin: 0 auto 4px;
+      border-radius: 50%;
+      background: #D8CCC0;
+      box-shadow: 0 0 0 3px rgba(235,226,216,0.54);
+    }
+    .order-progress-step::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: calc(50% + 9px);
+      width: calc(100% - 18px);
+      height: 2px;
+      border-radius: 99px;
+      background: #E6DCD2;
+    }
+    .order-progress-step:last-child::after {
+      display: none;
+    }
+    .order-progress-step.complete,
+    .order-progress-step.current {
+      color: #B65E2A;
+    }
+    .order-progress-step.complete::before,
+    .order-progress-step.current::before {
+      background: #D97736;
+      box-shadow: 0 0 0 3px rgba(217,119,54,0.14);
+    }
+    .order-progress-step.current::before {
+      animation: currentOrderPulse 1.8s ease-in-out infinite;
+    }
+    .status-done .order-progress-step {
+      color: #347642;
+    }
+    .status-done .order-progress-step::before {
+      background: #4E9A5D;
+      box-shadow: 0 0 0 3px rgba(78,154,93,0.12);
+    }
+    .status-done .order-progress-step::after {
+      background: rgba(78,154,93,0.34);
+    }
+    @keyframes currentOrderPulse {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(217,119,54,0.12); }
+      50% { box-shadow: 0 0 0 6px rgba(217,119,54,0.04); }
+    }
+    .order-action-btn {
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #FFF;
+      cursor: pointer;
+      background: linear-gradient(135deg, #D97C3D, #B95527);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.24),
+        0 5px 13px rgba(164,77,31,0.2);
+      transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+    }
+    .order-action-btn.done-action {
+      background: linear-gradient(135deg, #4F9B5D, #2E7D32);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.24),
+        0 5px 13px rgba(46,125,50,0.2);
+    }
+    .order-action-btn:active {
+      transform: scale(0.96);
+      filter: brightness(0.97);
+    }
     .budget-hero {
       background: linear-gradient(135deg, #3A2E25 0%, #574436 100%);
       color: #FFF;
@@ -976,12 +1233,19 @@
     }
     .cal-nav-btn {
       border: 1px solid var(--border-soft);
-      background: #FAF7F2;
+      background: rgba(255,252,247,0.84);
       border-radius: 8px;
       padding: 4px 10px;
       font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
       color: var(--text-main);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.82);
+      transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+    }
+    .cal-nav-btn:active {
+      transform: scale(0.97);
+      background: #F6EEE5;
     }
     .cal-weekdays, .cal-grid {
       display: grid;
@@ -1908,7 +2172,7 @@
       box-shadow: 0 0 0 2px rgba(229, 57, 53, 0.22);
     }
     .app-update-banner {
-      display: none;
+      display: flex;
       margin: 8px 12px 0;
       padding: 9px 12px;
       border-radius: 12px;
@@ -1917,8 +2181,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      position: relative;
-      z-index: 12;
+      position: sticky;
+      top: 8px;
+      z-index: 32;
+      backdrop-filter: blur(18px) saturate(1.12);
+      -webkit-backdrop-filter: blur(18px) saturate(1.12);
     }
     .app-update-banner.show { display: flex; }
     .gameplay-strip {
@@ -4580,15 +4847,15 @@
   const HOROSCOPE_LIBRARY = [
     { key: "aries", name: "白羊座", symbol: "♈", start: [3, 21], end: [4, 19], element: "火象", color: "珊瑚红", dish: "小炒黄牛肉", dishes: ["小炒黄牛肉", "农家一碗香小炒肉", "家常红烧小排骨"], suitable: ["快速完成积压小事", "出门办事", "和家人分享一顿热饭"], avoid: ["急躁争执", "冲动消费"] },
     { key: "taurus", name: "金牛座", symbol: "♉", start: [4, 20], end: [5, 20], element: "土象", color: "燕麦奶白", dish: "家常猪肉炖老豆腐", dishes: ["家常猪肉炖老豆腐", "土豆胡萝卜焖牛腩", "蒜蓉上汤嫩菠菜"], suitable: ["整理预算", "慢慢吃一顿好饭", "采购生活用品"], avoid: ["囤太多零食", "临时改变计划"] },
-    { key: "gemini", name: "双子座", symbol: "♊", start: [5, 21], end: [6, 21], element: "风象", color: "清透蓝", dish: "蒜蓉粉丝蒸基围虾", dishes: ["蒜蓉粉丝蒸基围虾", "荷兰豆木耳炒山药", "西红柿滑牛肉汤"], suitable: ["和家人聊天", "尝试新菜式", "整理灵感"], avoid: ["一心多用", "忘记回复消息"] },
+    { key: "gemini", name: "双子座", symbol: "♊", start: [5, 21], end: [6, 21], element: "风象", color: "清透蓝", dish: "蒜蓉粉丝蒸基围虾", dishes: ["蒜蓉粉丝蒸基围虾", "白灼广东菜心", "西红柿滑牛肉汤"], suitable: ["和家人聊天", "尝试新菜式", "整理灵感"], avoid: ["一心多用", "忘记回复消息"] },
     { key: "cancer", name: "巨蟹座", symbol: "♋", start: [6, 22], end: [7, 22], element: "水象", color: "暖杏色", dish: "番茄炒蛋", dishes: ["番茄炒蛋", "西红柿滑牛肉汤", "家常猪肉炖老豆腐"], suitable: ["陪伴家人", "吃温暖家常菜", "整理房间"], avoid: ["情绪化决定", "熬夜刷手机"] },
     { key: "leo", name: "狮子座", symbol: "♌", start: [7, 23], end: [8, 22], element: "火象", color: "焦糖金", dish: "外酥里嫩糖醋里脊", dishes: ["外酥里嫩糖醋里脊", "小炒黄牛肉", "家常红烧小排骨"], suitable: ["展示你的用心", "夸赞大厨", "安排家庭小仪式"], avoid: ["过分逞强", "忽略家人意见"] },
-    { key: "virgo", name: "处女座", symbol: "♍", start: [8, 23], end: [9, 22], element: "土象", color: "鼠尾草绿", dish: "蒜蓉上汤嫩菠菜", dishes: ["蒜蓉上汤嫩菠菜", "荷兰豆木耳炒山药", "番茄炒蛋"], suitable: ["整理冰箱", "列采购清单", "检查生活细节"], avoid: ["过度纠结", "因小事苛责自己"] },
+    { key: "virgo", name: "处女座", symbol: "♍", start: [8, 23], end: [9, 22], element: "土象", color: "鼠尾草绿", dish: "蒜蓉上汤嫩菠菜", dishes: ["蒜蓉上汤嫩菠菜", "白灼广东菜心", "番茄炒蛋"], suitable: ["整理冰箱", "列采购清单", "检查生活细节"], avoid: ["过度纠结", "因小事苛责自己"] },
     { key: "libra", name: "天秤座", symbol: "♎", start: [9, 23], end: [10, 23], element: "风象", color: "雾霾粉", dish: "家常红烧小排骨", dishes: ["家常红烧小排骨", "农家一碗香小炒肉", "蒜蓉粉丝蒸基围虾"], suitable: ["协调家人口味", "做一次公平选择", "布置餐桌"], avoid: ["反复犹豫", "为了迎合别人委屈自己"] },
     { key: "scorpio", name: "天蝎座", symbol: "♏", start: [10, 24], end: [11, 22], element: "水象", color: "莓果紫", dish: "家常金汤酸菜鱼片", dishes: ["家常金汤酸菜鱼片", "小炒黄牛肉", "家常红烧小排骨"], suitable: ["专注完成重要任务", "处理积压事项", "认真表达喜欢"], avoid: ["翻旧账", "过度猜测别人想法"] },
-    { key: "sagittarius", name: "射手座", symbol: "♐", start: [11, 23], end: [12, 21], element: "火象", color: "落日橙", dish: "荷兰豆木耳炒山药", dishes: ["荷兰豆木耳炒山药", "家常姜母啤酒鸭", "蒜蓉粉丝蒸基围虾"], suitable: ["出门散步", "探索新口味", "安排周末计划"], avoid: ["承诺太满", "临时失约"] },
+    { key: "sagittarius", name: "射手座", symbol: "♐", start: [11, 23], end: [12, 21], element: "火象", color: "落日橙", dish: "白灼广东菜心", dishes: ["白灼广东菜心", "家常姜母啤酒鸭", "蒜蓉粉丝蒸基围虾"], suitable: ["出门散步", "探索新口味", "安排周末计划"], avoid: ["承诺太满", "临时失约"] },
     { key: "capricorn", name: "摩羯座", symbol: "♑", start: [12, 22], end: [1, 19], element: "土象", color: "深咖色", dish: "土豆胡萝卜焖牛腩", dishes: ["土豆胡萝卜焖牛腩", "家常猪肉炖老豆腐", "家常红烧小排骨"], suitable: ["完成计划清单", "整理长期安排", "稳稳吃顿热饭"], avoid: ["只顾工作忽略休息", "把压力闷在心里"] },
-    { key: "aquarius", name: "水瓶座", symbol: "♒", start: [1, 20], end: [2, 18], element: "风象", color: "电光蓝", dish: "手打香水柠檬茶", dishes: ["手打香水柠檬茶", "荷兰豆木耳炒山药", "蒜蓉粉丝蒸基围虾"], suitable: ["尝试新玩法", "换个桌面或房间布置", "提出新鲜想法"], avoid: ["为了不同而不同", "忽略现实细节"] },
+    { key: "aquarius", name: "水瓶座", symbol: "♒", start: [1, 20], end: [2, 18], element: "风象", color: "电光蓝", dish: "手打香水柠檬茶", dishes: ["手打香水柠檬茶", "白灼广东菜心", "蒜蓉粉丝蒸基围虾"], suitable: ["尝试新玩法", "换个桌面或房间布置", "提出新鲜想法"], avoid: ["为了不同而不同", "忽略现实细节"] },
     { key: "pisces", name: "双鱼座", symbol: "♓", start: [2, 19], end: [3, 20], element: "水象", color: "海盐蓝", dish: "西红柿滑牛肉汤", dishes: ["西红柿滑牛肉汤", "蒜蓉上汤嫩菠菜", "番茄炒蛋"], suitable: ["听音乐放松", "整理照片和回忆", "给猫咪拍照"], avoid: ["沉浸坏情绪", "答应超出精力的事"] }
   ];
   const ALMANAC_GLOSSARY = {
@@ -5609,8 +5876,13 @@
 
   function renderLiveBanner() {
     const banner = document.getElementById("liveOrderBanner");
-    const activeOrder = appState.orders.find(o => o.status !== "done") || appState.orders[0];
-    if (!activeOrder) {
+    const unseenFamilyUpdates = getUnseenFamilyOrderUpdates();
+    const activeOrder = isCurrentChef()
+      ? (appState.chefHasNewOrder
+          ? appState.orders.find(order => order.status === "pending")
+          : null)
+      : unseenFamilyUpdates[0];
+    if (!activeOrder || currentTab === "orders") {
       banner.style.display = "none";
       return;
     }
@@ -5930,11 +6202,36 @@
     });
   }
 
+  const CATEGORY_GLYPHS = {
+    "招牌菜": "招",
+    "快手家常": "快",
+    "清淡时蔬": "蔬",
+    "暖胃汤羹": "汤",
+    "暖冬火锅": "锅",
+    "火锅配菜": "配",
+    "主食饮品": "饮",
+    "新鲜蔬菜": "菜",
+    "肉禽蛋奶": "肉",
+    "时令水果": "果",
+    "海鲜水产": "鲜",
+    "豆制品/冻品": "豆",
+    "粮油调味": "油",
+    "休闲零食": "零",
+    "宠物用品": "宠",
+    "居家日用": "家",
+    "南北干货": "干"
+  };
+
+  function getCategoryGlyph(category) {
+    return CATEGORY_GLYPHS[category] || String(category || "品").trim().slice(0, 1);
+  }
+
   function renderMenu() {
     const sidebar = document.getElementById("menuCatSidebar");
     sidebar.innerHTML = getMenuCategories().map(cat => `
-      <div class="cat-item ${cat === activeMenuCat ? 'active' : ''}" onclick="activeMenuCat='${cat}';activeMenuSubcat='全部';renderMenu()">
-        ${cat}
+      <div class="cat-item ${cat === activeMenuCat ? 'active' : ''}" role="button" tabindex="0" onclick="activeMenuCat='${cat}';activeMenuSubcat='全部';renderMenu()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
+        <span class="cat-glyph">${getCategoryGlyph(cat)}</span>
+        <span class="cat-label">${cat}</span>
       </div>
     `).join("");
 
@@ -5997,8 +6294,9 @@
   function renderMarket() {
     const sidebar = document.getElementById("marketCatSidebar");
     sidebar.innerHTML = getMarketCategories().map(cat => `
-      <div class="cat-item ${cat === activeMarketCat ? 'active' : ''}" onclick="activeMarketCat='${cat}';activeMarketSubcat='全部';renderMarket()">
-        ${cat}
+      <div class="cat-item ${cat === activeMarketCat ? 'active' : ''}" role="button" tabindex="0" onclick="activeMarketCat='${cat}';activeMarketSubcat='全部';renderMarket()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
+        <span class="cat-glyph">${getCategoryGlyph(cat)}</span>
+        <span class="cat-label">${cat}</span>
       </div>
     `).join("");
 
@@ -6127,11 +6425,13 @@
 
     box.innerHTML = appState.orders.map(order => {
       const statusMap = {
-        pending: { label: "待大厨接单", color: "#E65100" },
-        cooking: { label: "正在火热制作中", color: "#D97736" },
-        done: { label: "已全部出锅开饭", color: "#2E7D32" }
+        pending: { label: "待大厨接单", color: "#E65100", icon: "⌛", meta: "订单已送达后厨，等待开火" },
+        cooking: { label: "正在火热制作中", color: "#D97736", icon: "🔥", meta: "锅铲正在忙，请稍候片刻" },
+        done: { label: "已全部出锅开饭", color: "#2E7D32", icon: "✓", meta: "热腾腾的饭菜已经准备好啦" }
       };
       const st = statusMap[order.status] || statusMap.pending;
+      const statusClass = `status-${order.status || "pending"}`;
+      const activeStep = order.status === "done" ? 2 : order.status === "cooking" ? 1 : 0;
       const foodCost = order.foodCost != null ? order.foodCost : order.total;
       const feeCost = order.feeCost != null ? order.feeCost : 0;
       const likedItems = order.likedItems || [];
@@ -6140,11 +6440,11 @@
       let chefControlHtml = "";
       if (order.status === "pending") {
         chefControlHtml = isChef
-          ? `<button class="btn-spec" onclick="updateOrderStatus('${order.id}', 'cooking')">开始制作</button>`
+          ? `<button class="order-action-btn" onclick="updateOrderStatus('${order.id}', 'cooking')">🔥 开始制作</button>`
           : `<span style="font-size:11.5px;color:var(--text-sub);">等待大厨接单（切大厨端操作）</span>`;
       } else if (order.status === "cooking") {
         chefControlHtml = isChef
-          ? `<button class="btn-spec" style="background:#2E7D32;" onclick="updateOrderStatus('${order.id}', 'done')">全部出锅</button>`
+          ? `<button class="order-action-btn done-action" onclick="updateOrderStatus('${order.id}', 'done')">✓ 全部出锅</button>`
           : `<span style="font-size:11.5px;color:#D97736;font-weight:600;">大厨正在烹饪中...</span>`;
       }
 
@@ -6206,14 +6506,25 @@
       }
 
       return `
-        <div class="card-panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px dashed var(--border-soft);padding-bottom:8px;">
-            <span style="font-weight:700;color:${st.color};">● ${st.label}</span>
-            <span class="actor-line" style="font-size:11px;color:var(--text-sub);">
-              <span>${order.date || ""} ${order.createdAt}</span>
+        <div class="card-panel ${statusClass}">
+          <div class="order-status-strip ${statusClass}">
+            <div class="order-status-icon">${st.icon}</div>
+            <div class="order-status-copy">
+              <div class="order-status-label" style="color:${st.color};">${st.label}</div>
+              <div class="order-status-meta">${st.meta} · ${order.date || ""} ${order.createdAt}</div>
+            </div>
+            <span class="actor-line" style="font-size:11px;color:var(--text-sub);flex:0 0 auto;">
               ${renderMemberAvatar(order.by, 19)}
-              <span>${escapeHTML(order.by)}下单</span>
+              <span>${escapeHTML(order.by)}</span>
             </span>
+          </div>
+          <div class="order-progress" aria-label="订单制作进度">
+            ${["已下单", "大厨开火", "出锅开饭"].map((label, idx) => {
+              const stateClass = order.status === "done" || idx < activeStep
+                ? "complete"
+                : (idx === activeStep ? "current" : "");
+              return `<div class="order-progress-step ${stateClass}">${label}</div>`;
+            }).join("")}
           </div>
           <div style="margin:10px 0;">
             ${order.items.map(it => {
