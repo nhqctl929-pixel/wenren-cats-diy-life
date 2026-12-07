@@ -1259,6 +1259,7 @@
       padding-bottom: 4px;
     }
     .cal-cell {
+      position: relative;
       min-height: 58px;
       border-radius: 8px;
       border: 1px solid #F2ECE4;
@@ -1269,6 +1270,24 @@
       align-items: center;
       justify-content: space-between;
       cursor: pointer;
+    }
+    .cal-birthday-cake {
+      position: absolute;
+      top: 2px;
+      right: 3px;
+      z-index: 2;
+      font-size: 12px;
+      line-height: 1;
+      filter: drop-shadow(0 1px 1px rgba(97,56,26,0.14));
+    }
+    .cal-cell.birthday {
+      border-color: #E7A0B4;
+      background: #FFF6F8;
+    }
+    .cal-cell.selected.birthday {
+      background: #B95773;
+      border-color: #A84462;
+      color: #FFF;
     }
     .cal-cell.empty {
       background: transparent;
@@ -3761,7 +3780,7 @@
       <button type="button" class="cal-nav-btn" style="flex:1;padding:9px;" onclick="exportRangeBillImage()">保存微信长图</button>
       <button type="button" class="cart-submit" style="flex:1.15;padding:9px 12px;" onclick="exportRangeBillPdf()">导出 PDF</button>
     </div>
-    <div style="font-size:10px;color:#9A8171;text-align:center;margin-top:7px;">只统计选定期限内已经入账的家庭消费记录</div>
+    <div style="font-size:10px;color:#9A8171;text-align:center;margin-top:7px;">只统计已入账记录；微信里若 PDF 预览异常，请选择“用其他应用打开”，长图可直接保存转发</div>
   </div>
 </div>
 
@@ -3775,6 +3794,9 @@
       </div>
       <span onclick="closeModal('reimbursementVoucherModal')" style="cursor:pointer;font-size:18px;color:var(--text-sub);">✕</span>
     </div>
+    <label style="display:block;font-size:11px;color:var(--text-sub);margin-top:9px;">报销用途
+      <input type="text" id="voucherPurposeInput" class="input-box" maxlength="40" style="margin-top:4px;padding:8px 10px;font-size:12px;" placeholder="例如：家庭聚餐、生日晚餐、朋友代付" oninput="updateReimbursementPurposePreview()" />
+    </label>
     <div class="receipt-img-wrap" id="voucherImagePreviewBox" style="margin-top:10px;">
       <div style="padding:20px;font-size:12px;color:var(--text-sub);">正在生成报销凭证...</div>
     </div>
@@ -5158,8 +5180,8 @@
   const STORAGE_KEY = resolveScopedStorageKey();
   const SUPABASE_URL = "https://extbwwdqwhcaeyazrkvd.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_BOtKzJWi3mAZMq3mvnR4WA_SEKe-6hq";
-  const APP_VERSION_NAME = "文人与猫1.0.1";
-  const APP_BUILD_VERSION = "1.0.1";
+  const APP_VERSION_NAME = "文人与猫1.0.2";
+  const APP_BUILD_VERSION = "1.0.2";
   const RUNTIME_CONFIG_ROOM_ID = "wenren_runtime_config_20261207";
   const DEFAULT_RUNTIME_CONFIG = {
     appVersion: APP_BUILD_VERSION,
@@ -7310,6 +7332,7 @@
         expenseCat: expCat,
         title: `${o.by}点餐 (${o.items.map(i => i.name).join("、")})`,
         sub: `${expCat} · 食材¥${(o.foodCost ?? o.total).toFixed(1)} + 加工费¥${(o.feeCost ?? 0).toFixed(1)}${discText}`,
+        purpose: String(o.reimbursementPurpose || "").trim(),
         amount: Number(o.total) || 0
       });
     });
@@ -7795,13 +7818,15 @@
       const meta = getCalendarDayMeta(dateKey);
       const familyEvents = getFamilyEventsForDate(dateKey);
       const eventTitle = familyEvents[0]?.title || "";
+      const hasBirthday = familyEvents.some(event => event.isBirthday);
       const holidayLabel = meta.holidayName || meta.festivals[0] || "";
       const subLabel = eventTitle || holidayLabel || meta.jieQi || meta.lunarText;
       const subStyle = eventTitle
         ? "color:#9A5A74;font-weight:700;"
         : (holidayLabel ? "color:#C0392B;font-weight:700;" : "");
       cellsHtml += `
-        <div class="cal-cell ${isToday ? 'today' : ''} ${isSel ? 'selected' : ''} ${meta.isHoliday ? 'holiday' : ''} ${meta.isWorkday ? 'workday' : ''} ${familyEvents.length ? 'family-event' : ''}" onclick="selectCalDate('${dateKey}')">
+        <div class="cal-cell ${isToday ? 'today' : ''} ${isSel ? 'selected' : ''} ${meta.isHoliday ? 'holiday' : ''} ${meta.isWorkday ? 'workday' : ''} ${familyEvents.length ? 'family-event' : ''} ${hasBirthday ? 'birthday' : ''}" onclick="selectCalDate('${dateKey}')">
+          ${hasBirthday ? `<span class="cal-birthday-cake" title="家人生日">🎂</span>` : ""}
           <span class="cal-day-num">${day}</span>
           <span class="cal-lunar" style="${subStyle}">${escapeHTML(subLabel || " ")}</span>
           ${meta.isWorkday ? `<span class="cal-day-label">班</span>` : ""}
@@ -11315,7 +11340,8 @@
     ctx.textAlign = "left";
     ctx.fillStyle = "#8B7769";
     ctx.font = "9.5px -apple-system, PingFang SC, sans-serif";
-    ctx.fillText(`${entry.date} · ${entry.type} · ${entry.expenseCat}`, 56, y + 15);
+    const purposeText = entry.purpose ? ` · 用途：${entry.purpose}` : "";
+    ctx.fillText(fitCanvasText(ctx, `${entry.date} · ${entry.type} · ${entry.expenseCat}${purposeText}`, 480), 56, y + 15);
     ctx.fillStyle = "#3A2E25";
     ctx.font = "bold 11.5px -apple-system, PingFang SC, sans-serif";
     ctx.fillText(fitCanvasText(ctx, entry.title, 405), 56, y + 34);
@@ -11452,7 +11478,9 @@
   function getBillExportName(extension) {
     const start = document.getElementById("billStartDate").value || "开始日期";
     const end = document.getElementById("billEndDate").value || "结束日期";
-    return `${appState.kitchenName || "文人与猫DIY生活馆"}_${start}_${end}_家庭账单.${extension}`;
+    const safeStart = String(start).replace(/[^0-9]/g, "");
+    const safeEnd = String(end).replace(/[^0-9]/g, "");
+    return `wenren-cats-bill-${safeStart}-${safeEnd}.${extension}`;
   }
 
   function exportRangeBillPdf() {
@@ -11508,11 +11536,72 @@
     const order = appState.orders.find(item => item.id === orderId);
     if (!order) return;
     currentReimbursementOrderId = orderId;
+    document.getElementById("voucherPurposeInput").value = order.reimbursementPurpose || "";
     generateReimbursementVoucher(order);
     document.getElementById("reimbursementVoucherModal").classList.add("show");
   }
 
-  function generateReimbursementVoucher(order) {
+  function updateReimbursementPurposePreview() {
+    const order = appState.orders.find(item => item.id === currentReimbursementOrderId);
+    if (!order) return;
+    order.reimbursementPurpose = (document.getElementById("voucherPurposeInput").value || "").trim();
+    generateReimbursementVoucher(order);
+  }
+
+  async function persistReimbursementPurpose() {
+    const order = appState.orders.find(item => item.id === currentReimbursementOrderId);
+    if (!order) return;
+    const input = document.getElementById("voucherPurposeInput");
+    order.reimbursementPurpose = (input?.value || "").trim();
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+    scheduleCloudSave(80);
+    await generateReimbursementVoucher(order);
+  }
+
+  function loadCanvasImage(src) {
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = reject;
+      image.src = src;
+    });
+  }
+
+  async function drawVoucherMemberAvatar(ctx, memberName, centerX, centerY, radius) {
+    const member = (appState.members || []).find(item => item.name === memberName);
+    const palette = getMorandiAvatarColor((member && member.id) || memberName);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.fillStyle = palette.bg;
+    ctx.fillRect(centerX - radius, centerY - radius, radius * 2, radius * 2);
+    if (member?.avatarDataUrl) {
+      try {
+        const image = await loadCanvasImage(member.avatarDataUrl);
+        const sourceSize = Math.min(image.width, image.height);
+        const sourceX = (image.width - sourceSize) / 2;
+        const sourceY = (image.height - sourceSize) / 2;
+        ctx.drawImage(image, sourceX, sourceY, sourceSize, sourceSize, centerX - radius, centerY - radius, radius * 2, radius * 2);
+      } catch (e) {}
+    } else {
+      ctx.fillStyle = palette.fg;
+      ctx.font = `bold ${Math.round(radius * 0.92)}px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(String(memberName || "友").trim().slice(0, 1), centerX, centerY + 1);
+    }
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(255,255,255,0.88)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  async function generateReimbursementVoucher(order) {
     const scale = 2;
     const width = 380;
     const itemsHeight = Math.max(1, order.items.length) * 38;
@@ -11596,22 +11685,27 @@
     ctx.font = "9.5px -apple-system, PingFang SC, sans-serif";
     ctx.fillText(`食材 ¥${Number(order.foodCost ?? order.total ?? 0).toFixed(1)}　调料加工费 ¥${Number(order.feeCost || 0).toFixed(1)}`, 28, y);
     y += 20;
-    ctx.fillText("报销用途：________________________________", 28, y);
+    const purpose = String(order.reimbursementPurpose || "").trim() || "家庭日常消费";
+    ctx.fillText(`报销用途：${fitCanvasText(ctx, purpose, 300)}`, 28, y);
     y += 22;
     ctx.textAlign = "center";
     ctx.fillStyle = "#A18B78";
     ctx.font = "9px -apple-system, PingFang SC, sans-serif";
     ctx.fillText("内部消费凭证 · 非税务发票 · 仅供家庭或朋友报销使用", width / 2, height - 22);
 
+    await drawVoucherMemberAvatar(ctx, order.by || currentRole, 47, 50, 17);
     currentReimbursementDataUrl = canvas.toDataURL("image/png");
     document.getElementById("voucherImagePreviewBox").innerHTML =
       `<img src="${currentReimbursementDataUrl}" alt="文人与猫DIY生活馆消费报销凭证" />`;
   }
 
   async function downloadOrShareReimbursementVoucher() {
+    await persistReimbursementPurpose();
     if (!currentReimbursementDataUrl) return;
     const order = appState.orders.find(item => item.id === currentReimbursementOrderId);
-    const fileName = `${appState.kitchenName}_报销凭证_${order?.date || getTodayStr()}.png`;
+    const safeDate = String(order?.date || getTodayStr()).replace(/[^0-9]/g, "");
+    const safeOrderId = String(order?.id || "order").replace(/[^a-zA-Z0-9]/g, "").slice(-8);
+    const fileName = `wenren-cats-reimbursement-${safeDate}-${safeOrderId}.png`;
     try {
       const blob = await fetch(currentReimbursementDataUrl).then(resp => resp.blob());
       downloadBlobFile(blob, fileName);
