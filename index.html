@@ -2268,6 +2268,18 @@
       gap: 8px;
       cursor: pointer;
     }
+    .redemption-alert {
+      margin: 8px 12px 0;
+      background: linear-gradient(90deg, #FFF6E8, #FFF0D5);
+      border: 1px solid #EAC27D;
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
 
     /* 留言板与餐后评价的多人互相回复区 */
     .reply-thread {
@@ -2794,7 +2806,7 @@
       </div>
     </div>
 
-    <div class="marquee-bar" onclick="editFridgeNotice()" title="点击修改冰箱库存播报">
+    <div class="marquee-bar" id="fridgeMarqueeBar" onclick="editFridgeNotice()" title="点击修改冰箱库存播报">
       <svg class="ico-inline" style="width:17px;height:17px;" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2.5" fill="#EBF5FB" stroke="#5DADE2" stroke-width="1.8"/><line x1="5" y1="10" x2="19" y2="10" stroke="#5DADE2" stroke-width="1.5"/><line x1="8" y1="6" x2="8" y2="8.5" stroke="#2E86C1" stroke-width="1.8" stroke-linecap="round"/><line x1="8" y1="13" x2="8" y2="16.5" stroke="#2E86C1" stroke-width="1.8" stroke-linecap="round"/></svg>
       <div style="overflow:hidden;flex:1;">
         <div class="marquee-track" id="fridgeMarqueeText">今日冰箱库存：新鲜黄牛肉、老豆腐、大白菜、土鸡蛋、山茶油、花生油、土豆｜明日待补：香菜、小米辣</div>
@@ -2836,6 +2848,15 @@
       <div id="familyTopReviewSub" style="font-size:11px;color:#2E6B45;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">点击查看对方回复 ›</div>
     </div>
     <span style="font-size:11.5px;font-weight:700;color:#2E7D32;white-space:nowrap;">去看看 ›</span>
+  </div>
+
+  <!-- 大厨端：家人生活币兑换待确认 -->
+  <div class="redemption-alert" id="chefRedemptionBanner" onclick="openDailyGameplayModal()">
+    <div style="min-width:0;flex:1;">
+      <div style="font-size:12px;font-weight:800;color:#9A5A1E;">🎁 有家人兑换了生活币奖励</div>
+      <div id="chefRedemptionSub" style="font-size:11px;color:#7B5A35;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">点击查看并确认安排 ›</div>
+    </div>
+    <span style="font-size:11.5px;font-weight:700;color:#B9770E;white-space:nowrap;">去确认 ›</span>
   </div>
 
   <!-- 实时制作中横幅 -->
@@ -2932,10 +2953,10 @@
   <div class="tab-page" id="page-cashier">
     <div class="app-update-banner" id="appUpdateBanner">
       <div style="min-width:0;flex:1;">
-        <div style="font-size:12px;font-weight:800;color:#9A4D1C;">✨ 文人与猫有新版本啦</div>
+        <div id="appUpdateTitle" style="font-size:12px;font-weight:800;color:#9A4D1C;">✨ 版本检查</div>
         <div id="appUpdateMessage" style="font-size:11px;color:#7A5A43;margin-top:2px;">点击更新后即可使用新版，家庭数据不会丢失。</div>
       </div>
-      <button type="button" class="cart-submit" style="padding:6px 10px;font-size:11px;" onclick="applyAppUpdate()">立即更新</button>
+      <button type="button" class="cart-submit" id="appUpdateActionBtn" style="padding:6px 10px;font-size:11px;" onclick="checkForAppUpdateNow()">检查更新</button>
     </div>
     <div class="budget-hero">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -3170,6 +3191,7 @@
 <div class="bottom-nav">
   <button class="nav-item active" id="nav-menu" onclick="switchTab('menu')">
     <span class="nav-red-dot" id="messagesNavRedDot"></span>
+    <span class="nav-red-dot" id="gameplayNavRedDot" style="right:calc(50% - 29px);"></span>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16a1 1 0 0 1 1 1v1a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6v-1a1 1 0 0 1 1-1Z"/><path d="M8 8c0-1.5 1-2 1-3.5M12 8c0-1.5 1-2 1-3.5M16 8c0-1.5 1-2 1-3.5"/></svg>
     <span>家庭点餐</span>
   </button>
@@ -3185,7 +3207,7 @@
   <button class="nav-item" id="nav-cashier" onclick="switchTab('cashier')">
     <span class="nav-red-dot" id="versionNavRedDot"></span>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><line x1="3" y1="10" x2="21" y2="10"/><circle cx="16" cy="14.5" r="1.2" fill="currentColor"/></svg>
-    <span>收银台账本</span>
+    <span>生活数据</span>
   </button>
   <button class="nav-item" id="nav-chefadmin" style="display:none;" onclick="switchTab('chefadmin')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
@@ -4515,7 +4537,7 @@
   const STORAGE_KEY = resolveScopedStorageKey();
   const SUPABASE_URL = "https://extbwwdqwhcaeyazrkvd.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_BOtKzJWi3mAZMq3mvnR4WA_SEKe-6hq";
-  const APP_BUILD_VERSION = "2026.12.07.3";
+  const APP_BUILD_VERSION = "2026.12.07.4";
   const RUNTIME_CONFIG_ROOM_ID = "wenren_runtime_config_20261207";
   const DEFAULT_RUNTIME_CONFIG = {
     appVersion: APP_BUILD_VERSION,
@@ -4556,18 +4578,18 @@
     holidayOverrides: []
   };
   const HOROSCOPE_LIBRARY = [
-    { key: "aries", name: "白羊座", symbol: "♈", start: [3, 21], end: [4, 19], element: "火象", color: "珊瑚红", dish: "小炒黄牛肉", trait: "行动力强，适合把拖延的小事快速做完。" },
-    { key: "taurus", name: "金牛座", symbol: "♉", start: [4, 20], end: [5, 20], element: "土象", color: "燕麦奶白", dish: "动物淡黄油块", trait: "适合认真吃饭、整理预算，享受稳定的小幸福。" },
-    { key: "gemini", name: "双子座", symbol: "♊", start: [5, 21], end: [6, 21], element: "风象", color: "清透蓝", dish: "蒜蓉粉丝蒸基围虾", trait: "灵感多，适合聊天、采购和尝试新鲜搭配。" },
-    { key: "cancer", name: "巨蟹座", symbol: "♋", start: [6, 22], end: [7, 22], element: "水象", color: "暖杏色", dish: "番茄炒蛋", trait: "适合把节奏放慢，和家人吃一顿温暖的饭。" },
-    { key: "leo", name: "狮子座", symbol: "♌", start: [7, 23], end: [8, 22], element: "火象", color: "焦糖金", dish: "外酥里嫩糖醋里脊", trait: "适合展示你的用心，也别忘了夸夸认真做饭的人。" },
-    { key: "virgo", name: "处女座", symbol: "♍", start: [8, 23], end: [9, 22], element: "土象", color: "鼠尾草绿", dish: "蒜蓉上汤嫩菠菜", trait: "细节感在线，适合整理冰箱、列清单和做计划。" },
-    { key: "libra", name: "天秤座", symbol: "♎", start: [9, 23], end: [10, 23], element: "风象", color: "雾霾粉", dish: "家常红烧小排骨", trait: "适合做选择、协调口味，和家人共享一顿平衡的晚餐。" },
-    { key: "scorpio", name: "天蝎座", symbol: "♏", start: [10, 24], end: [11, 22], element: "水象", color: "莓果紫", dish: "家常金汤酸菜鱼片", trait: "专注力不错，适合处理重要事项，也适合吃点酸辣开胃菜。" },
-    { key: "sagittarius", name: "射手座", symbol: "♐", start: [11, 23], end: [12, 21], element: "火象", color: "落日橙", dish: "荷兰豆木耳炒山药", trait: "心情适合向外走，出门办事、散步和尝鲜都不错。" },
-    { key: "capricorn", name: "摩羯座", symbol: "♑", start: [12, 22], end: [1, 19], element: "土象", color: "深咖色", dish: "土豆胡萝卜焖牛腩", trait: "稳扎稳打的一天，适合完成积压任务和认真吃顿热饭。" },
-    { key: "aquarius", name: "水瓶座", symbol: "♒", start: [1, 20], end: [2, 18], element: "风象", color: "电光蓝", dish: "手打香水柠檬茶", trait: "想法新鲜，适合尝试新菜式，也适合给生活换个布置。" },
-    { key: "pisces", name: "双鱼座", symbol: "♓", start: [2, 19], end: [3, 20], element: "水象", color: "海盐蓝", dish: "西红柿滑牛肉汤", trait: "感受力细腻，适合听音乐、整理照片，给自己一点放空时间。" }
+    { key: "aries", name: "白羊座", symbol: "♈", start: [3, 21], end: [4, 19], element: "火象", color: "珊瑚红", dish: "小炒黄牛肉", dishes: ["小炒黄牛肉", "农家一碗香小炒肉", "家常红烧小排骨"], suitable: ["快速完成积压小事", "出门办事", "和家人分享一顿热饭"], avoid: ["急躁争执", "冲动消费"] },
+    { key: "taurus", name: "金牛座", symbol: "♉", start: [4, 20], end: [5, 20], element: "土象", color: "燕麦奶白", dish: "家常猪肉炖老豆腐", dishes: ["家常猪肉炖老豆腐", "土豆胡萝卜焖牛腩", "蒜蓉上汤嫩菠菜"], suitable: ["整理预算", "慢慢吃一顿好饭", "采购生活用品"], avoid: ["囤太多零食", "临时改变计划"] },
+    { key: "gemini", name: "双子座", symbol: "♊", start: [5, 21], end: [6, 21], element: "风象", color: "清透蓝", dish: "蒜蓉粉丝蒸基围虾", dishes: ["蒜蓉粉丝蒸基围虾", "荷兰豆木耳炒山药", "西红柿滑牛肉汤"], suitable: ["和家人聊天", "尝试新菜式", "整理灵感"], avoid: ["一心多用", "忘记回复消息"] },
+    { key: "cancer", name: "巨蟹座", symbol: "♋", start: [6, 22], end: [7, 22], element: "水象", color: "暖杏色", dish: "番茄炒蛋", dishes: ["番茄炒蛋", "西红柿滑牛肉汤", "家常猪肉炖老豆腐"], suitable: ["陪伴家人", "吃温暖家常菜", "整理房间"], avoid: ["情绪化决定", "熬夜刷手机"] },
+    { key: "leo", name: "狮子座", symbol: "♌", start: [7, 23], end: [8, 22], element: "火象", color: "焦糖金", dish: "外酥里嫩糖醋里脊", dishes: ["外酥里嫩糖醋里脊", "小炒黄牛肉", "家常红烧小排骨"], suitable: ["展示你的用心", "夸赞大厨", "安排家庭小仪式"], avoid: ["过分逞强", "忽略家人意见"] },
+    { key: "virgo", name: "处女座", symbol: "♍", start: [8, 23], end: [9, 22], element: "土象", color: "鼠尾草绿", dish: "蒜蓉上汤嫩菠菜", dishes: ["蒜蓉上汤嫩菠菜", "荷兰豆木耳炒山药", "番茄炒蛋"], suitable: ["整理冰箱", "列采购清单", "检查生活细节"], avoid: ["过度纠结", "因小事苛责自己"] },
+    { key: "libra", name: "天秤座", symbol: "♎", start: [9, 23], end: [10, 23], element: "风象", color: "雾霾粉", dish: "家常红烧小排骨", dishes: ["家常红烧小排骨", "农家一碗香小炒肉", "蒜蓉粉丝蒸基围虾"], suitable: ["协调家人口味", "做一次公平选择", "布置餐桌"], avoid: ["反复犹豫", "为了迎合别人委屈自己"] },
+    { key: "scorpio", name: "天蝎座", symbol: "♏", start: [10, 24], end: [11, 22], element: "水象", color: "莓果紫", dish: "家常金汤酸菜鱼片", dishes: ["家常金汤酸菜鱼片", "小炒黄牛肉", "家常红烧小排骨"], suitable: ["专注完成重要任务", "处理积压事项", "认真表达喜欢"], avoid: ["翻旧账", "过度猜测别人想法"] },
+    { key: "sagittarius", name: "射手座", symbol: "♐", start: [11, 23], end: [12, 21], element: "火象", color: "落日橙", dish: "荷兰豆木耳炒山药", dishes: ["荷兰豆木耳炒山药", "家常姜母啤酒鸭", "蒜蓉粉丝蒸基围虾"], suitable: ["出门散步", "探索新口味", "安排周末计划"], avoid: ["承诺太满", "临时失约"] },
+    { key: "capricorn", name: "摩羯座", symbol: "♑", start: [12, 22], end: [1, 19], element: "土象", color: "深咖色", dish: "土豆胡萝卜焖牛腩", dishes: ["土豆胡萝卜焖牛腩", "家常猪肉炖老豆腐", "家常红烧小排骨"], suitable: ["完成计划清单", "整理长期安排", "稳稳吃顿热饭"], avoid: ["只顾工作忽略休息", "把压力闷在心里"] },
+    { key: "aquarius", name: "水瓶座", symbol: "♒", start: [1, 20], end: [2, 18], element: "风象", color: "电光蓝", dish: "手打香水柠檬茶", dishes: ["手打香水柠檬茶", "荷兰豆木耳炒山药", "蒜蓉粉丝蒸基围虾"], suitable: ["尝试新玩法", "换个桌面或房间布置", "提出新鲜想法"], avoid: ["为了不同而不同", "忽略现实细节"] },
+    { key: "pisces", name: "双鱼座", symbol: "♓", start: [2, 19], end: [3, 20], element: "水象", color: "海盐蓝", dish: "西红柿滑牛肉汤", dishes: ["西红柿滑牛肉汤", "蒜蓉上汤嫩菠菜", "番茄炒蛋"], suitable: ["听音乐放松", "整理照片和回忆", "给猫咪拍照"], avoid: ["沉浸坏情绪", "答应超出精力的事"] }
   ];
   const ALMANAC_GLOSSARY = {
     "祭祀": "祭拜、追思或传统祈愿仪式。",
@@ -4621,6 +4643,7 @@
   let runtimeConfigChannel = null;
   let runtimeConfigTimer = null;
   let runtimeConfigStatus = "等待连接云端玩法";
+  let appUpdateAvailable = false;
 
   function getSupabaseClient() {
     if (!cloudClient && window.supabase && typeof window.supabase.createClient === "function") {
@@ -4694,12 +4717,29 @@
     const hasUpdate = runtimeConfig.features.updateNotice !== false &&
       runtimeConfig.appVersion &&
       runtimeConfig.appVersion !== APP_BUILD_VERSION;
-    banner.classList.toggle("show", hasUpdate && currentTab === "cashier");
+    appUpdateAvailable = !!hasUpdate;
+    banner.classList.toggle("show", runtimeConfig.features.updateNotice !== false && currentTab === "cashier");
     if (versionDot) versionDot.style.display = hasUpdate ? "block" : "none";
     const messageEl = document.getElementById("appUpdateMessage");
-    if (messageEl && hasUpdate) {
-      messageEl.textContent = runtimeConfig.updateMessage ||
-        "点击更新后即可使用新版，订单、留言和家庭数据都会保留。";
+    const titleEl = document.getElementById("appUpdateTitle");
+    const actionBtn = document.getElementById("appUpdateActionBtn");
+    if (hasUpdate) {
+      if (titleEl) titleEl.textContent = "✨ 文人与猫有新版本啦";
+      if (messageEl) {
+        messageEl.textContent = runtimeConfig.updateMessage ||
+          "点击更新后即可使用新版，订单、留言和家庭数据都会保留。";
+      }
+      if (actionBtn) {
+        actionBtn.textContent = "立即更新";
+        actionBtn.onclick = applyAppUpdate;
+      }
+    } else {
+      if (titleEl) titleEl.textContent = "✨ 版本检查";
+      if (messageEl) messageEl.textContent = "当前已是最新版本，也可以手动检查一次云端更新。";
+      if (actionBtn) {
+        actionBtn.textContent = "检查更新";
+        actionBtn.onclick = checkForAppUpdateNow;
+      }
     }
   }
 
@@ -4760,6 +4800,15 @@
     const url = new URL(window.location.href);
     url.searchParams.set("v", runtimeConfig.appVersion || String(Date.now()));
     window.location.replace(url.toString());
+  }
+
+  async function checkForAppUpdateNow() {
+    await loadRuntimeConfig();
+    if (appUpdateAvailable) {
+      showGameToast("发现新版本，请点击“立即更新”");
+    } else {
+      showGameToast("当前已是最新版本");
+    }
   }
 
   function getCloudSharedSnapshot() {
@@ -5468,6 +5517,8 @@
     );
     document.getElementById("familyCodeDisplay").textContent = appState.familyCode || "8866";
     document.getElementById("fridgeMarqueeText").textContent = appState.fridgeNotice;
+    const fridgeMarqueeBar = document.getElementById("fridgeMarqueeBar");
+    if (fridgeMarqueeBar) fridgeMarqueeBar.style.display = currentTab === "menu" ? "flex" : "none";
 
     renderRoleTabs();
     const adminNav = document.getElementById("nav-chefadmin");
@@ -6738,14 +6789,22 @@
     const overall = 68 + seededNumber(base, 11) % 27;
     const mood = 65 + seededNumber(base, 23) % 31;
     const luck = 66 + seededNumber(base, 37) % 31;
+    const dishes = Array.isArray(sign.dishes) && sign.dishes.length > 0
+      ? sign.dishes
+      : [sign.dish];
+    const dishOffset = seededNumber(base, 53) % dishes.length;
+    const luckyDishes = Array.from({ length: Math.min(3, dishes.length) }, (_, idx) =>
+      dishes[(dishOffset + idx) % dishes.length]
+    );
     return {
       overall,
       mood,
       luck,
       number: 1 + seededNumber(base, 41) % 9,
-      advice: sign.trait,
+      suitable: sign.suitable || [],
+      avoid: sign.avoid || [],
       color: sign.color,
-      dish: sign.dish
+      dishes: luckyDishes
     };
   }
 
@@ -6806,8 +6865,11 @@
         <div style="font-size:10.5px;color:var(--text-sub);line-height:1.5;margin-top:5px;">
           心情 ${item.horoscope.mood} · 幸运 ${item.horoscope.luck} · 幸运色 ${escapeHTML(item.horoscope.color)} · 幸运数字 ${item.horoscope.number}
         </div>
-        <div style="font-size:10.5px;color:var(--text-main);line-height:1.45;margin-top:3px;">🥘 今日幸运菜：<strong>${escapeHTML(item.horoscope.dish)}</strong></div>
-        <div style="font-size:10.5px;color:#8A6B53;line-height:1.45;margin-top:3px;">${escapeHTML(item.horoscope.advice)}</div>
+        <div style="font-size:10.5px;color:var(--text-main);line-height:1.5;margin-top:4px;">
+          🥘 幸运菜：<strong>${item.horoscope.dishes.map(name => escapeHTML(name)).join("、")}</strong>
+        </div>
+        <div style="font-size:10.5px;color:#2E7D32;line-height:1.45;margin-top:3px;">宜：${escapeHTML(item.horoscope.suitable.join("、"))}</div>
+        <div style="font-size:10.5px;color:#B03A2E;line-height:1.45;margin-top:2px;">忌：${escapeHTML(item.horoscope.avoid.join("、"))}</div>
       </div>
     `).join("");
   }
@@ -8824,7 +8886,26 @@
     if (!strip) return;
     const enabled = runtimeConfig.features.dailyGameplay !== false;
     strip.style.display = enabled ? "flex" : "none";
-    if (!enabled) return;
+    if (!enabled) {
+      const redemptionDot = document.getElementById("gameplayNavRedDot");
+      const redemptionBanner = document.getElementById("chefRedemptionBanner");
+      if (redemptionDot) redemptionDot.style.display = "none";
+      if (redemptionBanner) redemptionBanner.style.display = "none";
+      return;
+    }
+    const pendingRedemptions = (appState.gameRedemptions || []).filter(item => item.status === "pending");
+    const redemptionDot = document.getElementById("gameplayNavRedDot");
+    const redemptionBanner = document.getElementById("chefRedemptionBanner");
+    const hasChefRedemptionAlert = isCurrentChef() && pendingRedemptions.length > 0;
+    if (redemptionDot) redemptionDot.style.display = hasChefRedemptionAlert ? "block" : "none";
+    if (redemptionBanner) {
+      redemptionBanner.style.display = hasChefRedemptionAlert ? "flex" : "none";
+      if (hasChefRedemptionAlert) {
+        const latest = pendingRedemptions[0];
+        const sub = document.getElementById("chefRedemptionSub");
+        if (sub) sub.textContent = `${latest.member} 兑换了「${latest.title}」，点击确认安排 ›`;
+      }
+    }
     const profile = ensureGameProfile();
     const titleEl = document.getElementById("gameplayStripTitle");
     const subEl = document.getElementById("gameplayStripSub");
