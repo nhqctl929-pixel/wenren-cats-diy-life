@@ -4703,6 +4703,7 @@
 
 <script src="lunar.js"></script>
 <script src="supabase.min.js"></script>
+<script src="pdf-lib.min.js"></script>
 <script>
   // =========================================================================
   // 1. 全套 100% 写实风格定制矢量插画库
@@ -5189,8 +5190,8 @@
   const STORAGE_KEY = resolveScopedStorageKey();
   const SUPABASE_URL = "https://extbwwdqwhcaeyazrkvd.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_BOtKzJWi3mAZMq3mvnR4WA_SEKe-6hq";
-  const APP_VERSION_NAME = "文人与猫1.0.3";
-  const APP_BUILD_VERSION = "1.0.3";
+  const APP_VERSION_NAME = "文人与猫1.0.4";
+  const APP_BUILD_VERSION = "1.0.4";
   const RUNTIME_CONFIG_ROOM_ID = "wenren_runtime_config_20261207";
   const DEFAULT_RUNTIME_CONFIG = {
     appVersion: APP_BUILD_VERSION,
@@ -11492,7 +11493,7 @@
     return `wenren-cats-bill-${safeStart}-${safeEnd}.${extension}`;
   }
 
-  function exportRangeBillPdf() {
+  async function exportRangeBillPdf() {
     const entries = getBillExportEntries();
     const start = document.getElementById("billStartDate").value;
     const end = document.getElementById("billEndDate").value;
@@ -11500,14 +11501,33 @@
       alert("请选择正确的账单开始和结束日期~");
       return;
     }
-    const pages = buildBillPageCanvases(entries, start, end).map(canvas => ({
-      width: canvas.width,
-      height: canvas.height,
-      bytes: dataUrlToBytes(canvas.toDataURL("image/jpeg", 0.9))
-    }));
-    const pdfBlob = buildPdfFromJpegPages(pages);
-    downloadBlobFile(pdfBlob, getBillExportName("pdf"));
-    showGameToast("PDF账单已生成");
+    if (!window.PDFLib?.PDFDocument) {
+      highlightCurrentImagePreview();
+      alert("PDF组件没有加载成功，请刷新页面后重试，或先保存微信长图。");
+      return;
+    }
+    try {
+      showGameToast("正在生成标准PDF…");
+      const pdfDoc = await window.PDFLib.PDFDocument.create();
+      const pageCanvases = buildBillPageCanvases(entries, start, end);
+      for (const canvas of pageCanvases) {
+        const jpegBytes = dataUrlToBytes(canvas.toDataURL("image/jpeg", 0.9));
+        const image = await pdfDoc.embedJpg(jpegBytes);
+        const page = pdfDoc.addPage([595.28, 841.89]);
+        page.drawImage(image, {
+          x: 0,
+          y: 0,
+          width: 595.28,
+          height: 841.89
+        });
+      }
+      const pdfBytes = await pdfDoc.save();
+      downloadBlobFile(new Blob([pdfBytes], { type: "application/pdf" }), getBillExportName("pdf"));
+      showGameToast("标准PDF账单已生成");
+    } catch (error) {
+      console.warn("PDF导出失败:", error);
+      alert("PDF生成失败，请刷新页面后重试，或先保存微信长图。");
+    }
   }
 
   function exportRangeBillImage() {
